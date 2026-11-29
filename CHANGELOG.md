@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-11-29
+
+- New skill `add-review`: fresh-eyes review of specs, plans and diffs via a context-isolated subagent. Assembles a review packet containing only the artifact + referenced sources — never the drafting conversation. Fails honestly on harnesses without subagent support.
+- `install.sh` default skills dir changed to `~/.agents/skills` (cross-agent convention).
+
 ## 0.3.0 — 2026-11-29
 
 - New skills `add-spec` and `add-tickets`: GitHub-native spec authoring (REQ/AC contract, drift loop) and spec→sub-issue decomposition with native blocking edges. Both bridge the installed Pocock `to-spec`/`to-tickets` skills when present, with built-in fallbacks.

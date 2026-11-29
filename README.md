@@ -50,6 +50,7 @@ Use each skill when you need it — they compose, none is mandatory alone.
 | [`add-dev`](skills/add-dev/SKILL.md) | Run the loop: resume → claim → implement → verify → converge → PR. Risk lanes, decision gates, protected-action guardrails |
 | [`add-spec`](skills/add-spec/SKILL.md) | Author or revise a spec on a GitHub issue (REQ/AC contract, drift loop). Bridges Pocock `to-spec` when installed |
 | [`add-tickets`](skills/add-tickets/SKILL.md) | Decompose an approved spec into sub-issues with native blocking edges. Bridges Pocock `to-tickets` |
+| [`add-review`](skills/add-review/SKILL.md) | Fresh-eyes review of specs, plans and diffs via a context-isolated subagent. Fails honestly without subagent support |
 | [`add-architecture`](skills/add-architecture/SKILL.md) | Review the stack, then generate a repo-local architecture skill + living `architecture.md` (writes to `.agents/skills/`, cross-agent) |
 
 Optional third-party helpers (Pocock suite and friends) are listed in
@@ -100,7 +101,7 @@ conventions, finds the frontier, and runs the loop.
 
 ```
 add-kit/
-  skills/           # the five add-* skills (source of truth)
+  skills/           # the six add-* skills (source of truth)
   templates/        # AGENTS.md snippet, agents/ docs, labels.txt
   scripts/          # add-init.sh — idempotent repo bootstrap
   references/       # WORKFLOW.md rationale, THIRD-PARTY-SKILLS.md
