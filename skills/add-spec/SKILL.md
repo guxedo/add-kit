@@ -1,6 +1,6 @@
 ---
 name: add-spec
-description: Author or revise a durable spec for a GitHub-tracked effort — committed spec file (docs/specs/) or issue spec section. The WHAT (numbered, verifiable requirements), never the HOW. Use when a ticket needs a real spec before implementation, when refining a spec, or when spec drift is detected mid-work.
+description: Use when a GitHub ticket needs a real spec before implementation, a spec needs revising, or drift is found mid-work — writes a docs/specs/ file or an issue spec section with numbered, verifiable REQ/AC.
 ---
 
 # ADD Spec — spec authoring for GitHub issues

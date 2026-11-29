@@ -6,7 +6,7 @@ The executable loop lives in `skills/add-dev/SKILL.md`. This document is the rat
 
 Sessions end, machines change, agents change. Anything not on GitHub is lost. Therefore:
 
-- **Specs** = issue bodies (with comments for amendments). Never spec-only-in-chat.
+- **Specs** = committed `docs/specs/<slug>.md` files for Medium/High work (linked from the issue), issue `## Spec` sections for lighter work. Never spec-only-in-chat.
 - **Queue** = project board (Status + Priority). The frontier query is mechanical: open + `ready-for-agent` + unassigned + unblocked.
 - **Memory** = merged PRs, closed issues, `docs/` decisions. Agents resume by reading, not by being told.
 - **Gate** = the repo's own test suite. No separate "workflow tests" — the product's tests ARE the verification.
@@ -47,7 +47,7 @@ gh issue list --label ready-for-agent --state open
 # pick frontier → claim → implement → test → PR
 ```
 
-Total context needed: repo conventions file + the issue body. Nothing else.
+Total context needed: repo conventions file + the issue body + the spec file it links (if any). Nothing else.
 
 ## Spec and decomposition
 

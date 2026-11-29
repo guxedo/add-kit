@@ -6,10 +6,11 @@
 #   ./install.sh --externals  all packs listed in externals.txt
 #   ./install.sh --all        same as --externals (explicit)
 #   ./install.sh --choose     interactive picker for external packs
-#   ./install.sh --uninstall  remove only symlinks pointing into this repo
+#   ./install.sh --uninstall  remove symlinks pointing into this repo or the externals dir
 #
-# External packs are cloned (depth 1) into ${ADD_KIT_HOME:-~/.local/share/add-kit}/externals/
-# and every directory containing a SKILL.md is symlinked into the skills dir.
+# External packs are cloned into ${ADD_KIT_HOME:-~/.local/share/add-kit}/externals/
+# (pinned to a commit when externals.txt gives one) and every directory containing
+# a SKILL.md is symlinked into the skills dir. Name collisions are never silent.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -31,13 +32,15 @@ Usage: ./install.sh [--dest PATH] [--externals|--all|--choose] [--force] [--dry-
   --externals       Install all external packs from externals.txt
   --all             Same as --externals
   --choose          Interactive picker: choose which external packs to install
-  --force           Back up existing conflicting entries before linking
+  --force           Replace conflicting entries (real dirs are backed up first)
   --dry-run         Print actions without changing files
-  --uninstall       Remove only symlinks pointing into this repo
+  --uninstall       Remove symlinks pointing into this repo or the externals dir
   -h, --help        Show this help
 
 externals.txt format (one per line, '#' comments allowed):
-  <pack-name>|<git-url>
+  <pack-name>|<git-url>[|<commit-sha>]
+  Pin a commit to install a reviewed snapshot; unpinned packs track the
+  remote default branch and are pulled on every run (a warning is printed).
 USAGE
 }
 
@@ -55,10 +58,22 @@ while (($#)); do
 done
 
 run() { if (( DRY_RUN )); then echo "[dry-run] $*"; else "$@"; fi; }
+LINKED_THIS_RUN=" "
 link_skill() { # $1 = dir containing SKILL.md
-  local src="$1"
-  local dst="$DEST/$(basename "$src")"
-  if [[ -e "$dst" && ! -L "$dst" ]]; then
+  local src="$1" name dst
+  name="$(basename "$src")"
+  dst="$DEST/$name"
+  # Two sources with the same skill name in one run: first wins, never silently.
+  if [[ "$LINKED_THIS_RUN" == *" $name "* ]]; then
+    echo "collision: '$name' already linked this run — skipping $src" >&2; return 0
+  fi
+  if [[ -L "$dst" ]]; then
+    local current
+    current="$(readlink "$dst")"
+    if [[ "$current" != "$src" ]] && (( ! FORCE )); then
+      echo "conflict (use --force): $dst -> $current (wanted $src)" >&2; return 0
+    fi
+  elif [[ -e "$dst" ]]; then
     if (( FORCE )); then
       run mv "$dst" "$dst.bak.$(date +%s)" && echo "backed up: $dst"
     else
@@ -66,15 +81,28 @@ link_skill() { # $1 = dir containing SKILL.md
     fi
   fi
   run ln -sfn "$src" "$dst" && echo "linked: $dst -> $src"
+  LINKED_THIS_RUN+="$name "
 }
 
-install_pack() { # $1 = pack-name, $2 = git-url
-  local pack="$1" url="$2" dest_dir="$EXTERNALS_HOME/$1"
+install_pack() { # $1 = pack-name, $2 = git-url, $3 = optional commit sha
+  local pack="$1" url="$2" ref="${3:-}" dest_dir="$EXTERNALS_HOME/$1"
   if [[ ! -d "$dest_dir/.git" ]]; then
     run mkdir -p "$EXTERNALS_HOME"
-    run git clone --depth 1 "$url" "$dest_dir" || { echo "clone failed: $pack" >&2; return 0; }
-  else
+    if [[ -n "$ref" ]]; then
+      run git clone --no-checkout "$url" "$dest_dir" || { echo "clone failed: $pack" >&2; return 0; }
+    else
+      run git clone --depth 1 "$url" "$dest_dir" || { echo "clone failed: $pack" >&2; return 0; }
+    fi
+  elif [[ -z "$ref" ]]; then
     run git -C "$dest_dir" pull --ff-only || true
+  fi
+  if [[ -n "$ref" ]]; then
+    run git -C "$dest_dir" fetch --quiet origin "$ref" || true
+    run git -C "$dest_dir" -c advice.detachedHead=false checkout --quiet "$ref" \
+      || { echo "pin $ref not found in $pack — skipping its skills" >&2; return 0; }
+    echo "pinned: $pack @ $ref"
+  else
+    echo "warning: $pack is unpinned — tracking the remote default branch; add |<sha> in externals.txt" >&2
   fi
   local skill_md
   while IFS= read -r -d '' skill_md; do
@@ -85,14 +113,16 @@ install_pack() { # $1 = pack-name, $2 = git-url
 mkdir -p "$DEST"
 
 if [[ "$ACTION" == "uninstall" ]]; then
-  for skill in "${SKILLS[@]}"; do
-    dst="$DEST/$skill"
-    if [[ -L "$dst" && "$(readlink "$dst")" == "$SCRIPT_DIR/skills/$skill" ]]; then
+  # Remove every symlink in DEST that points into this repo or the externals dir;
+  # anything else (real dirs, links to other places) is left alone.
+  for dst in "$DEST"/*; do
+    [[ -L "$dst" ]] || continue
+    target="$(readlink "$dst")"
+    if [[ "$target" == "$SCRIPT_DIR/skills/"* || "$target" == "$EXTERNALS_HOME/"* ]]; then
       run rm "$dst" && echo "removed: $dst"
-    else
-      echo "skip (not ours): $dst"
     fi
   done
+  echo "Cloned packs stay in $EXTERNALS_HOME (delete it to free space)."
   exit 0
 fi
 
@@ -108,12 +138,12 @@ if (( WITH_EXTERNALS )); then
   [[ -f "$MANIFEST" ]] || { echo "no externals.txt — nothing to install"; exit 0; }
 
   # load manifest into arrays
-  PACKS=(); URLS=()
-  while IFS='|' read -r pack url; do
-    pack="${pack%%#*}"; url="${url%%#*}"
+  PACKS=(); URLS=(); REFS=()
+  while IFS='|' read -r pack url ref; do
+    pack="${pack%%#*}"; url="${url%%#*}"; ref="${ref%%#*}"
     [[ "$pack" =~ ^[[:space:]]*# || -z "${pack// /}" ]] && continue
-    pack="$(echo "$pack" | xargs)"; url="$(echo "$url" | xargs)"
-    [[ -n "$pack" && -n "$url" ]] && { PACKS+=("$pack"); URLS+=("$url"); }
+    pack="$(echo "$pack" | xargs)"; url="$(echo "$url" | xargs)"; ref="$(echo "$ref" | xargs)"
+    [[ -n "$pack" && -n "$url" ]] && { PACKS+=("$pack"); URLS+=("$url"); REFS+=("$ref"); }
   done < "$MANIFEST"
 
   SELECTED=()
@@ -145,7 +175,7 @@ if (( WITH_EXTERNALS )); then
 
   for i in "${SELECTED[@]}"; do
     echo "== pack: ${PACKS[$i]} =="
-    install_pack "${PACKS[$i]}" "${URLS[$i]}"
+    install_pack "${PACKS[$i]}" "${URLS[$i]}" "${REFS[$i]}"
   done
 fi
 

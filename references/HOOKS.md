@@ -16,7 +16,7 @@ ADD Kit is skill-driven and works without hooks. Some agent harnesses support li
 - **Fail silent**: a hook that errors must never block the session. Wrap in `|| true` / try-catch.
 - **Read-only by default**: hooks may *inject context* (frontier query, reminders) but should not mutate GitHub or git — mutations stay behind the protected-action approval flow.
 - **No secrets**: hooks run `gh`/`git` as the user — never embed tokens.
-- **Portable**: prefer `gh`/`git`/`python3` one-liners over harness-specific APIs; document the harness mapping in the repo's own hook config.
+- **Portable**: prefer `gh` (with `--jq`)/`git` one-liners over harness-specific APIs; document the harness mapping in the repo's own hook config.
 
 ## Example: session-start frontier reminder (any harness with a session-start hook)
 
@@ -24,10 +24,9 @@ ADD Kit is skill-driven and works without hooks. Some agent harnesses support li
 # Inject the current frontier into context at session start.
 # Pseudocode — adapt to your harness's hook payload/stdin format.
 cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
-gh issue list --state open --label ready-for-agent \
-  --json number,title,labels --limit 10 2>/dev/null \
-  | python3 -c "import json,sys; items=json.load(sys.stdin); print('ADD frontier:', ', '.join(f\"#{i['number']} {i['title']}\" for i in items) or 'none')" \
-  || true
+gh issue list --state open --label ready-for-agent --json number,title --limit 10 \
+  --jq '"ADD frontier: " + (if length == 0 then "none" else (map("#\(.number) \(.title)") | join(", ")) end)' \
+  2>/dev/null || true
 ```
 
 ## Example: pre-compact session-state reminder

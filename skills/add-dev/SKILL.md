@@ -1,6 +1,6 @@
 ---
 name: add-dev
-description: Agent-Driven Development workflow for GitHub-centric repos. Resume work from GitHub issues and project boards, claim tickets, implement on branches, verify with the repo's test suite, and ship English PRs. Invoke when starting, continuing or reviewing work on a repo that follows the ADD Kit conventions (issues as specs, triage labels, project board).
+description: Use when starting or continuing work on an ADD Kit repo (GitHub issues as specs, triage labels, project board) — resume the frontier, claim a ticket, implement on a branch, verify with the repo's tests, open a PR.
 ---
 
 # ADD Dev — GitHub-centric agent workflow
@@ -22,8 +22,8 @@ Canonical triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 | Lane | When | Path |
 |---|---|---|
 | **Low** (fast lane) | Typo, config, trivial fix, small scoped change | Single short gate: summarize + plan + "approve / adjust / stop". Spec optional; analyze/converge run inline. |
-| **Medium** | Feature with clear scope, touches multiple files | Spec section in issue body (`add-spec` if needed); test mapping in plan; REQ/AC IDs. |
-| **High** | Ambiguous requirements, architecture/data/security impact, multi-service | Full spec + `add-tickets` decomposition; explicit test strategy; traceability. |
+| **Medium** | Feature with clear scope, touches multiple files | Spec file `docs/specs/<slug>.md` or `## Spec` issue section (`add-spec` decides); test mapping in plan; REQ/AC IDs. |
+| **High** | Ambiguous requirements, architecture/data/security impact, multi-service | Committed spec file `docs/specs/<slug>.md` + `add-tickets` decomposition; explicit test strategy; traceability. |
 
 Re-classify upward when new evidence raises risk. Never create every optional artifact — proportionality is the point.
 
@@ -32,8 +32,8 @@ Re-classify upward when new evidence raises risk. Never create every optional ar
 The loop has explicit gates; only an explicit user choice advances:
 
 1. **Claim gate**: ticket understood well enough to implement? If not → `needs-info`, move on.
-2. **Plan gate** (required for Medium/High, single short gate for Low): present plan + risk lane, STOP.
-3. **Implementation**: routine iterations inside approved scope need no re-approval. Material scope/architecture change → STOP, present findings, request renewed approval.
+2. **Plan gate** (required for Medium/High, single short gate for Low): present plan + risk lane + the **work-loop actions** it authorizes (see Guardrails), STOP.
+3. **Implementation**: approval of the plan covers the work-loop actions for this ticket — routine iterations inside approved scope need no re-approval. Material scope/architecture change → STOP, present findings, request renewed approval.
 4. **Converge gate**: before opening the PR, report per-requirement status (below) and STOP if anything is PARTIAL/MISSING without an explicit decision.
 5. **Merge**: always human unless repo rules delegate it.
 
@@ -60,15 +60,19 @@ Pick the highest-priority unblocked ticket (project board Priority field, then i
 
 ```bash
 gh issue edit <n> --add-assignee @me
-gh project item-edit ... --field-id <Status> --single-select-option-id <In Progress>
+# Move the card to In Progress — item-edit needs the item, project node, field and option IDs:
+gh project item-list <project-number> --owner <owner> --format json --jq '.items[] | select(.content.number == <n>) | .id'
+gh project view <project-number> --owner <owner> --format json --jq .id
+gh project field-list <project-number> --owner <owner> --format json --jq '.fields[] | select(.name == "Status")'
+gh project item-edit --id <item-id> --project-id <project-node-id> --field-id <status-field-id> --single-select-option-id <in-progress-option-id>
 ```
 
-Move the project card to **In Progress**. If the board/field IDs aren't known, read them once via `gh project field-list` and cache in the session.
+Read the IDs once per session. Claiming is a work-loop action: a request to work the frontier ("continue work on this repo") authorizes claiming one ticket at a time.
 
-### 3. SPEC — the issue body is the contract
+### 3. SPEC — the spec is the contract
 
-- The issue body + comments ARE the spec. If it's ambiguous or missing acceptance criteria, do NOT guess: comment the question, swap label to `needs-info`, unassign, and pick the next ticket.
-- Implementation must satisfy every stated requirement. Anything not in the issue is out of scope.
+- The spec is the linked spec file (`docs/specs/<slug>.md`, canonical when it exists) or the issue body + comments. If it's ambiguous or missing acceptance criteria, do NOT guess: comment the question, swap label to `needs-info`, unassign, and pick the next ticket (work-loop actions — no extra approval).
+- Implementation must satisfy every stated requirement. Anything not in the spec is out of scope.
 
 ### 4. IMPLEMENT — branch, never main
 
@@ -108,7 +112,7 @@ gh pr create --title "..." --body "..."
 
 ### 6. CLOSE — board reflects reality
 
-- On merge, ensure the card moves to **Done** (auto-close via `Closes #N` handles the issue; verify the board).
+- On merge, `Closes #N` closes the issue and the project's built-in "Item closed → Done" workflow (on by default in new projects) moves the card. At the start of the next session, check that recently closed tickets show **Done**; fix stragglers with `gh project item-edit`.
 - Leave a short comment on the issue only if something non-obvious happened (decision, deviation, follow-up).
 
 ## New work (no ticket exists)
@@ -121,11 +125,24 @@ Specs never live only in chat. Before implementing anything new:
 
 ## Guardrails
 
-Protected actions — **preview the exact command + targets, get explicit approval, then STOP**. Applies to subagents and scripts too; approval for one action never grants another:
+Mutations fall in two tiers. Both apply to subagents and scripts too.
 
-- Git mutations: `add`, `commit`, `push`, branch changes, force-push, rebases.
-- GitHub mutations: `gh issue create/edit/close/reopen`, label changes, `gh pr create/merge/close`, project board edits, sub-issue/dependency changes.
-- Anything destructive: deletes, history rewrites, `--force`.
+**Work-loop actions** — authorized for the current ticket by the approved plan (or the Low-lane gate); the claim itself is authorized by the request to work the frontier. List them in the plan so the approval is explicit; no per-command approval after that:
+
+- Claim: assign yourself, move the card to In Progress.
+- `git checkout -b issue-<n>-<slug>`, `git add`, `git commit` on that branch.
+- `git push -u origin issue-<n>-<slug>` (the ticket branch only, never `--force`).
+- `gh pr create` for that branch; comments on this ticket and its PR.
+- `needs-info` hand-back: comment, relabel, unassign.
+
+**Protected actions** — **preview the exact command + targets, get explicit approval, then STOP**. Approval for one action never grants another:
+
+- Anything touching `main` or another branch you didn't create for this ticket: push, merge, reset.
+- Force-push, rebases of pushed commits, history rewrites, deletes (branches, files outside the diff, issues, labels).
+- `gh pr merge/close`, `gh issue close/reopen`, issues other than the current ticket (create/edit), label definitions, sub-issue/dependency changes, project fields.
+- Anything outside the approved plan's scope.
+
+When in doubt, treat it as protected. A repo's own rules (AGENTS.md) can move actions between tiers — they win.
 
 Other guardrails:
 

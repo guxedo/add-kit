@@ -1,6 +1,6 @@
 ---
 name: add-review
-description: Fresh-eyes review of a spec, plan or PR diff using a context-isolated subagent. Use before marking a spec ready-for-agent, before implementation approval, or as a pre-merge review pass. Fails honestly when the harness cannot spawn subagents.
+description: Use before marking a spec ready-for-agent, before approving a plan, or as a pre-merge pass — fresh-eyes review of a spec, plan or diff by a context-isolated subagent; stops if the harness has no subagents.
 ---
 
 # ADD Review — fresh-eyes review

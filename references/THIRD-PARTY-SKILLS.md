@@ -25,7 +25,6 @@ Install via `./install.sh --choose` or `--externals` (declared in `externals.txt
 |---|---|
 | `gh` CLI | All issue/PR/project operations — required, any authenticated GitHub account |
 | `git` | Branch/commit/push — required |
-| `python3` | `scripts/add-init.sh` only |
 | Browser tools | Only when a task genuinely needs a web UI (e.g. logging into a portal) — harness-specific, optional |
 
 ## Repo-specific

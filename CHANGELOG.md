@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.8.0 — 2026-11-29
+
+- `add-init.sh` fixes:
+  - Idempotent on busy repos: labels are fetched once with a high limit (the gh default of 30 made existing labels look missing and aborted the run).
+  - The project list no longer turns errors into "no projects", so it can't create a duplicate board; it fails closed with a hint about the `project` scope.
+  - The project URL comes from the API, so it is right for org owners too.
+  - The `<owner>/<repo>` placeholder is filled only in files the script creates; existing `docs/agents/*.md` and `.bak` files are no longer touched.
+  - Flags work in any order; the AGENTS.md/CLAUDE.md section is appended without `sh -c` quoting.
+  - `python3` is no longer required: JSON is parsed with `gh --jq`.
+- `install.sh` fixes:
+  - Skill-name collisions are reported, never overwritten silently: same name twice in one run, or an existing symlink to another source.
+  - `externals.txt` accepts `|<commit-sha>` to pin a reviewed snapshot (`mattpocock-skills` is now pinned); unpinned packs warn.
+  - `--uninstall` also removes the external-pack symlinks.
+- `add-dev`: mutations are split into **work-loop actions** (claim, ticket branch, commits, pushing the ticket branch, opening the PR, `needs-info` hand-back), authorized by the approved plan, and **protected actions** (main, force, merge, close, deletes, out-of-scope), which still need preview + approval. Before this, every commit needed approval, which contradicted `ready-for-agent` being for AFK agents.
+- `add-dev`: the SPEC step and the risk lanes now point to `docs/specs/<slug>.md` (the 0.5.0 spec model); concrete `gh project item-edit` ID lookup; Done relies on the project's built-in "Item closed" workflow.
+- Spec model synced across `WORKFLOW.md`, `templates/AGENTS.md.snippet` and the `add-init.sh` conventions section.
+- Skill descriptions now follow `SKILL-STYLE.md`: one line, under 250 chars, starting with the trigger ("Use when/before/after …"). Applies to the template `add-architecture` generates too.
+- `add-architecture`: dropped an internal reference, added an end-of-run gate, and made `gh issue create` a previewed protected action.
+- `add-tickets`: `--add-sub-issue` notes gh 2.94+ with an API fallback; ids are clarified as database ids.
+- New `scripts/check.sh` + GitHub Actions workflow: shellcheck, skill-frontmatter rules, and VERSION vs CHANGELOG.
+
 ## 0.7.1 — 2026-11-29
 
 - README: version badge now reads the latest GitHub tag (was hardcoded 0.3.0).
