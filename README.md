@@ -1,74 +1,133 @@
-# ADD Kit
+<p align="center">
+  <strong>ADD Kit</strong><br>
+  <sub>Human-led. Agent-driven. Spec-anchored.</sub>
+</p>
 
-**Agent-Driven Development Toolkit** — human-led, agent-driven, spec-anchored.
+<p align="center">
+  <a href="#install">Install</a> &ensp;·&ensp;
+  <a href="#quickstart">Quickstart</a> &ensp;·&ensp;
+  <a href="#choose-a-skill">Skills</a> &ensp;·&ensp;
+  <a href="#how-it-works">How it works</a> &ensp;·&ensp;
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-An agent-agnostic, spec-anchored toolkit for AI-assisted software engineering: structured workflows, reusable skills, GitHub-native project conventions, and human oversight throughout the development lifecycle.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/version-0.3.0-green" alt="version" />
+  <img src="https://img.shields.io/badge/agents-Devin%20%C2%B7%20Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20any-lightgrey" alt="agent-agnostic" />
+</p>
 
-GitHub is the source of truth: **issues are specs, the project board is the queue, the test suite is the gate, PRs are the only way to `main`.** Works with any agent (Devin, Claude Code, Codex, OpenCode) on any machine — resume by reading GitHub, not session memory.
+An open-source toolkit that gives AI coding agents a structured, GitHub-native
+development workflow: issues are specs, the project board is the queue, the
+test suite is the gate, and pull requests are the only way to `main`.
 
-## Layout
+Agent-agnostic by design — Devin, Claude Code, Codex, OpenCode, or any harness
+that can read Markdown and run `git`/`gh`. State lives on GitHub, so work
+resumes on any machine, in any session, with zero carried context.
 
-```
-add-kit/
-  skills/
-    add-dev/      # the workflow: resume → claim → implement → verify → converge → PR
-    add-init/     # bootstrap a repo with ADD conventions
-    add-architecture/ # stack review + repo-local architecture skill generation
-    add-spec/     # author/revise issue specs (REQ/AC, drift loop; bridges to-spec)
-    add-tickets/  # decompose approved specs into sub-issues (bridges to-tickets)
-  templates/
-    AGENTS.md.snippet
-    agents/       # issue-tracker.md, triage-labels.md, code-review.md
-    labels.txt    # canonical triage labels
-  scripts/
-    add-init.sh   # idempotent repo bootstrap (labels + project + docs)
-  references/
-    WORKFLOW.md             # loop rationale, ticket states, resume protocol
-    THIRD-PARTY-SKILLS.md   # optional helper skills
-  externals.txt   # optional third-party skill packs for --externals
-  install.sh      # symlinks skills; --externals installs packs
-```
+## How it works
+
+| Surface | Role |
+| --- | --- |
+| **GitHub issues** | Specs, tickets, decisions, session state |
+| **Project board** | The queue: Status (Todo → In Progress → Done) + Priority |
+| **Repo test suite** | The merge gate — green or no PR |
+| **Pull requests** | The only path to `main`, always in English |
+| **Skills** | The process the agent follows, installed once per machine |
+
+The agent never invents work: it resumes from the frontier query
+(`ready-for-agent` + unassigned + unblocked), claims a ticket, implements on a
+branch, verifies with the repo's own tests, and ships a PR. Humans hold the
+gates: spec approval, merges, and anything destructive.
+
+## Choose a skill
+
+Use each skill when you need it — they compose, none is mandatory alone.
+
+| Skill | Use it to… |
+| --- | --- |
+| [`add-init`](skills/add-init/SKILL.md) | Bootstrap a repo with ADD conventions: triage labels, project board, `docs/agents/`, AGENTS.md section |
+| [`add-dev`](skills/add-dev/SKILL.md) | Run the loop: resume → claim → implement → verify → converge → PR. Risk lanes, decision gates, protected-action guardrails |
+| [`add-spec`](skills/add-spec/SKILL.md) | Author or revise a spec on a GitHub issue (REQ/AC contract, drift loop). Bridges Pocock `to-spec` when installed |
+| [`add-tickets`](skills/add-tickets/SKILL.md) | Decompose an approved spec into sub-issues with native blocking edges. Bridges Pocock `to-tickets` |
+| [`add-architecture`](skills/add-architecture/SKILL.md) | Review the stack, then generate a repo-local architecture skill + living `architecture.md` (writes to `.agents/skills/`, cross-agent) |
+
+Optional third-party helpers (Pocock suite and friends) are listed in
+[`references/THIRD-PARTY-SKILLS.md`](references/THIRD-PARTY-SKILLS.md) and
+installable via `./install.sh --externals`.
 
 ## Install
 
+Requires `git`, `gh` (authenticated), and `python3`.
+
 ```bash
 git clone https://github.com/guxedo/add-kit && cd add-kit
-./install.sh             # symlinks all add-* skills
-./install.sh --externals # installs ALL packs in externals.txt
-./install.sh --all       # same as --externals
-./install.sh --choose    # interactive picker: choose which packs to install
+./install.sh             # symlink all add-* skills into ~/.config/devin/skills
+./install.sh --choose    # interactive picker for external skill packs
+./install.sh --externals # install ALL packs in externals.txt
 ./install.sh --dry-run   # preview
-./install.sh --uninstall
+./install.sh --uninstall # remove only add-kit symlinks
 ```
 
-`--externals`/`--all`/`--choose` clone each selected pack (depth 1) into `~/.local/share/add-kit/externals/` and symlink every `SKILL.md` it finds. Packs are optional helpers — ADD Kit works without them. Edit `externals.txt` to add/remove packs (`<name>|<git-url>` per line).
+`--externals`/`--all`/`--choose` clone each pack (depth 1) into
+`~/.local/share/add-kit/externals/` and symlink every `SKILL.md` found.
+Packs are optional — ADD Kit works without them. Add your own with a
+`<name>|<git-url>` line in `externals.txt`. Use `--dest PATH` to target a
+different skills directory.
 
-Requirements: `git`, `gh` (authenticated) for repo operations, `python3` for `add-init.sh`.
-
-## Architecture governance
-
-`add-architecture` generates a repo-local `architecture` skill + living `architecture.md` tailored to the actual stack — boundaries, domain language, stop conditions. See `skills/add-architecture/SKILL.md`.
-
-## Initialize a repo
+## Quickstart
 
 ```bash
-./scripts/add-init.sh owner/repo            # labels + project + report
-# run from inside the target clone to also write docs/agents/ + AGENTS.md section
+# 1. Install the skills (once per machine)
+git clone https://github.com/guxedo/add-kit && cd add-kit && ./install.sh
+
+# 2. Initialize a repo (once per repo)
+cd /path/to/your-repo
+~/workspace/add-kit/scripts/add-init.sh owner/repo   # or: ../add-kit/scripts/add-init.sh
+
+# 3. Work the frontier — in any agent, on any machine
+gh issue list --label ready-for-agent
 ```
 
-Creates: triage labels, a user-level project board (Status: Todo/In Progress/Done, Priority: High/Medium/Low), `docs/agents/` convention docs, and an agent-conventions section in `AGENTS.md`/`CLAUDE.md` — all idempotent.
+`add-init.sh` is idempotent: it creates the five triage labels, a user-level
+project board (Status + Priority fields), `docs/agents/` convention docs, and
+an agent-conventions section in `AGENTS.md`/`CLAUDE.md`.
 
-## The loop (short version)
+Then tell your agent: *"continue work on this repo"* — `add-dev` reads the
+conventions, finds the frontier, and runs the loop.
 
-1. **Resume**: `gh issue list --label ready-for-agent` → pick unblocked, unassigned, highest priority.
-2. **Claim**: assign self + card to In Progress.
-3. **Implement**: issue body is the spec; branch `issue-N-slug`; never push to `main`.
-4. **Verify**: repo's own test suite green — that IS the gate.
-5. **Review**: PR in English with `Closes #N` + test evidence.
-6. **Close**: card to Done on merge.
+## Repository layout
 
-Full detail: `skills/add-dev/SKILL.md`, `references/WORKFLOW.md`.
+```
+add-kit/
+  skills/           # the five add-* skills (source of truth)
+  templates/        # AGENTS.md snippet, agents/ docs, labels.txt
+  scripts/          # add-init.sh — idempotent repo bootstrap
+  references/       # WORKFLOW.md rationale, THIRD-PARTY-SKILLS.md
+  externals.txt     # optional third-party skill packs
+  install.sh        # symlinks skills; --externals/--all/--choose for packs
+```
 
-## Status
+## Design principles
 
-v0.1.0 — GitHub-native, agent-agnostic, test-gated. In production on personal product repos.
+- **GitHub is the memory.** Sessions end and machines change; anything not on
+  GitHub is lost. Specs, queue, decisions and resume points live in issues.
+- **Proportionality.** Low-risk work takes a fast lane; spec and tickets are
+  created only when they earn their keep.
+- **Human gates.** Agents propose, humans approve: specs, plans, merges,
+  destructive actions. Protected `git`/`gh` mutations require preview +
+  explicit approval.
+- **Evidence over claims.** The repo's test suite is the gate; agents report
+  only what actually ran.
+- **Detect, don't prescribe.** `add-architecture` documents the stack the code
+  proves, not the stack someone wishes for.
+
+## Learn more
+
+- [`references/WORKFLOW.md`](references/WORKFLOW.md) — loop rationale, ticket states, resume protocol
+- [`references/THIRD-PARTY-SKILLS.md`](references/THIRD-PARTY-SKILLS.md) — optional external skill packs
+- [`CHANGELOG.md`](CHANGELOG.md) — release history
+
+## License
+
+[MIT](LICENSE)
