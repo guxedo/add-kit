@@ -13,6 +13,7 @@ add-kit/
   skills/
     add-dev/      # the workflow: resume → claim → implement → verify → review
     add-init/     # bootstrap a repo with ADD conventions
+    add-architecture/ # generate a repo-local architecture skill + living doc
   templates/
     AGENTS.md.snippet
     agents/       # issue-tracker.md, triage-labels.md, code-review.md
@@ -30,7 +31,7 @@ add-kit/
 
 ```bash
 git clone https://github.com/guxedo/add-kit && cd add-kit
-./install.sh             # symlinks add-dev + add-init into ~/.config/devin/skills
+./install.sh             # symlinks add-dev + add-init + add-architecture
 ./install.sh --externals # installs ALL packs in externals.txt
 ./install.sh --all       # same as --externals
 ./install.sh --choose    # interactive picker: choose which packs to install
@@ -41,6 +42,10 @@ git clone https://github.com/guxedo/add-kit && cd add-kit
 `--externals`/`--all`/`--choose` clone each selected pack (depth 1) into `~/.local/share/add-kit/externals/` and symlink every `SKILL.md` it finds. Packs are optional helpers — ADD Kit works without them. Edit `externals.txt` to add/remove packs (`<name>|<git-url>` per line).
 
 Requirements: `git`, `gh` (authenticated) for repo operations, `python3` for `add-init.sh`.
+
+## Architecture governance
+
+`add-architecture` generates a repo-local `architecture` skill + living `architecture.md` tailored to the actual stack — boundaries, domain language, stop conditions. See `skills/add-architecture/SKILL.md`.
 
 ## Initialize a repo
 

@@ -20,7 +20,7 @@ DRY_RUN=0
 ACTION=install
 WITH_EXTERNALS=0
 CHOOSE=0
-SKILLS=(add-dev add-init)
+SKILLS=(add-dev add-init add-architecture)
 
 usage() {
   cat <<'USAGE'
