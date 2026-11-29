@@ -1,41 +1,63 @@
 ---
 name: add-architecture
-description: Generate a repo-local architecture skill and living design doc for any codebase. Detects the actual stack and module boundaries, proposes the right architecture style, and writes .devin/skills/architecture/SKILL.md plus a seed architecture doc. Invoke when a repo needs durable design conventions or the user asks to set up architecture governance.
+description: Architecture advisor and skill generator for any repo. Detects the current stack, proposes improvements, or designs a stack interactively with the user — then writes a repo-local architecture skill and living design doc. Invoke when setting up architecture governance, reviewing stack choices, or the user asks "what stack should I use".
 ---
 
-# ADD Architecture — architecture skill generator
+# ADD Architecture — architecture advisor + skill generator
 
-Produces a **repo-local** architecture skill (like a generalized `gux-architecture`) tailored to the actual codebase — never a one-size-fits-all template. The generated skill lives in the repo (`.devin/skills/architecture/`), travels with it, and is versioned with the code.
+Produces a **repo-local** architecture skill (a generalized `gux-architecture`) tailored to the real codebase or the user's goals — never a one-size-fits-all template. The generated skill lives in the repo (`.devin/skills/architecture/`), travels with it, versioned with the code.
 
-## Process
+Three modes — pick with the user, don't assume:
 
-### 1. Detect the stack (evidence, not guesses)
+| Mode | When | Output |
+|---|---|---|
+| **A. Document** | Existing repo, conventions already work | Skill + living doc describing reality |
+| **B. Improve** | Existing repo, user wants better structure | Skill + doc + concrete refactor proposals (as issues) |
+| **C. Design** | Greenfield or major rewrite | Interactive stack design → skill + doc + ADRs |
 
-Read, don't assume:
+## Phase 1 — Detect (always, evidence not guesses)
 
-- `package.json` / `go.mod` / `Cargo.toml` / `pyproject.toml` — framework, language, key deps
-- Top-level layout — where does code live? (`src/`, `app/`, `lib/`, `packages/`)
-- Existing boundaries — folders that already separate domain from delivery/infrastructure
-- Test layout — where tests live signals intended boundaries
-- Existing docs — `architecture.md`, `docs/`, `GLOSSARY.md`, ADRs
+Read before asking anything:
 
-### 2. Propose the architecture style
+- Manifests: `package.json`/`go.mod`/`Cargo.toml`/`pyproject.toml`/`pom.xml`
+- Layout: where code lives (`src/`, `app/`, `lib/`, `packages/`), test placement
+- Existing boundaries and docs: `architecture.md`, `docs/`, `GLOSSARY.md`, ADRs, CI config
+- Git history signal: is the codebase growing organically or already structured?
 
-Match the style to the stack and team size — present the choice before writing:
+## Phase 2 — Mode selection + discovery
 
-| Codebase shape | Suggested style |
+Present modes A/B/C with what each costs. Then interview — ask ONLY what detection couldn't answer:
+
+**For B and C, the key questions:**
+
+- Scale target: personal tool / product with users / high-traffic?
+- Team: solo + agents / small team / org?
+- Constraints: existing data to migrate? compliance? offline? budget?
+- Preferences: languages/frameworks the user already knows vs wants to learn?
+- Non-negotiables: must-haves (e.g. "must be Next.js", "must run on a $5 VPS")
+
+## Phase 3 — Stack proposal (modes B and C)
+
+Suggest concrete options **per layer**, each with tradeoffs — never a single "right answer":
+
+| Layer | Options to weigh |
 |---|---|
-| NestJS / hexagonal already emerging | Formal hexagonal: `core/` (domain+ports) / `infrastructure/` / `delivery/` |
-| Next.js fullstack (pages+api+lib) | Module boundaries by domain + `lib/` as domain layer; routes thin |
-| Monorepo (apps/packages) | Package boundaries = architecture; document dependency rules |
-| Script/tooling repo | Convention doc only — no enforced layering |
-| Library/SDK | Public API surface + internal modules |
+| Language/runtime | TS/Node, Python, Go, Rust — fit to domain + team skill |
+| Framework | Next.js fullstack / NestJS API + SPA / Django / Rails — monolith vs services |
+| Data | Postgres (default sane choice) vs SQLite (embedded/small) vs others — justify by query patterns |
+| Auth | Managed (Clerk/Auth0/Supabase) vs self-hosted (Auth.js, session cookies) |
+| Jobs/async | In-process queue vs Redis/BullMQ vs Temporal — by real need |
+| Realtime | SSE vs WebSockets vs polling — by actual requirement |
+| Testing | Unit + integration split; e2e only for critical flows |
+| Deploy | Vercel/Railway/Fly vs VPS+Docker vs serverless — by cost/ops tolerance |
 
-The living doc path: `architecture.md` at root (single-context repos) or `docs/architecture.md` (docs-heavy repos). One doc, updated organically — never parallel spec files.
+For each proposal: **why it fits THIS project** (referencing detected facts and user's answers), cost, and what it forecloses. Let the user pick per layer — record the decisions.
 
-### 3. Write the generated skill
+For mode B specifically: propose incremental paths (strangler fig, package extraction) rather than big-bang rewrites; each proposal becomes a GitHub issue, not silent scope.
 
-Create `.devin/skills/architecture/SKILL.md` from the template below, filled with THIS repo's facts: real paths, real framework names, real glossary file if any, real stop conditions.
+## Phase 4 — Write the generated skill
+
+Create `.devin/skills/architecture/SKILL.md` filled with THIS repo's facts — real paths, real stack, real boundaries, real stop conditions:
 
 ```markdown
 ---
@@ -47,39 +69,34 @@ description: Architecture rules for <repo>. Highest priority over other skills'
 # Architecture — <repo>
 
 ## Source of truth
-`architecture.md` (or detected path) is the living design document: data model,
-use cases, module boundaries, durable decisions. Update it organically when
-requirements change design — before writing code for a new requirement, read it
-and confirm coverage; if missing, update it first and stop for approval.
+`architecture.md` (or detected path) is the living design document. Update it
+organically when requirements change design — before writing code for a new
+requirement, read it and confirm coverage; if missing, update first, stop for approval.
+
+## Stack (decided)
+<table: layer → choice → why>
 
 ## Boundaries (non-negotiable)
-<detected layout + import rules, e.g.:
-- `lib/` = domain layer: pure functions, no framework imports
-- `app/` routes = thin delivery: parse input, call lib, return response
-- Never import delivery concerns into domain code>
+<real layout + import rules>
 
 ## Domain language
-- Code identifiers in <language per repo convention>.
+- Identifiers in <language>.
 - Canonical terms per <GLOSSARY.md or skip>.
-- <repo-specific invariants, e.g. money math never inside LLM prompts>
+- <repo invariants>
 
 ## Stop conditions
-Stop and ask before: <repo-specific triggers — new top-level dirs,
-new dependencies without justification, schema changes without doc update>.
+<repo-specific triggers>
 ```
 
-### 4. Seed the living doc
+## Phase 5 — Living doc + registration
 
-If no architecture doc exists, create `architecture.md` (or `docs/architecture.md`) with sections: Purpose, Stack, Module map (real paths), Key decisions (empty table to fill), Invariants. Do NOT invent design — document what the code already does.
-
-### 5. Register
-
-- Add a pointer in `AGENTS.md`/`CLAUDE.md`: "Architecture rules: `.devin/skills/architecture/` + `architecture.md`."
-- If the repo uses ADD Kit: mention in the repo's issue-tracker docs that design changes update `architecture.md` before code.
+- `architecture.md` (root) or `docs/architecture.md`: Purpose, Stack table, Module map (real paths), Key decisions (with date + rationale), Invariants. Mode C fills decisions; modes A/B document current state.
+- Point to it from `AGENTS.md`/`CLAUDE.md`.
+- Mode B/C: file improvement proposals as GitHub issues (`ready-for-human` or `needs-triage`), never implement silently.
 
 ## Rules
 
-- **Detect, don't prescribe**: the generated skill describes the repo's real architecture; if the code violates its own conventions, document reality and flag the drift to the user instead of silently "fixing" the doc.
-- **Stack suggestions are proposals**: present the style choice (step 2) and let the user pick — don't write boundaries the user didn't approve.
-- **Repo-local only**: the output lives in the target repo, never in add-kit. add-kit holds only this generator.
-- **Idempotent**: re-running updates the generated skill in place; never creates duplicate docs.
+- **Detect, don't prescribe** in mode A; **propose, don't impose** in B/C — user picks per layer.
+- **The skill documents decisions, not wishes**: only write boundaries/stack the user approved or the code already proves.
+- **Drift is reported, not hidden**: if code violates documented conventions, flag it.
+- **Idempotent**: re-running updates the generated skill in place.
