@@ -62,7 +62,7 @@ Requires `git`, `gh` (authenticated), and `python3`.
 
 ```bash
 git clone https://github.com/guxedo/add-kit && cd add-kit
-./install.sh             # symlink all add-* skills into ~/.config/devin/skills
+./install.sh             # symlink all add-* skills into ~/.agents/skills
 ./install.sh --choose    # interactive picker for external skill packs
 ./install.sh --externals # install ALL packs in externals.txt
 ./install.sh --dry-run   # preview

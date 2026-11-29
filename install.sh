@@ -13,7 +13,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-DEST="${HOME}/.config/devin/skills"
+DEST="${HOME}/.agents/skills"
 EXTERNALS_HOME="${ADD_KIT_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/add-kit}/externals"
 FORCE=0
 DRY_RUN=0
@@ -26,7 +26,8 @@ usage() {
   cat <<'USAGE'
 Usage: ./install.sh [--dest PATH] [--externals|--all|--choose] [--force] [--dry-run] [--uninstall]
 
-  --dest PATH       Override skills directory (default ~/.config/devin/skills)
+  --dest PATH       Override skills directory (default ~/.agents/skills — the
+                    cross-agent convention; use a harness-specific dir if needed)
   --externals       Install all external packs from externals.txt
   --all             Same as --externals
   --choose          Interactive picker: choose which external packs to install

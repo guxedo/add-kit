@@ -12,7 +12,7 @@ Every change ships through a pull request — never a direct push to `main`.
 - Title and body in **English**, always.
 - Body contains `Closes #<issue>` so merge auto-closes the ticket and the board reflects reality.
 - Evidence section: commands run and their results — never claim unrun checks.
-- If the repo uses automated review (e.g. `/devin review` on GitHub), trigger it per repo convention and address findings before merge.
+- If the repo uses automated PR review (e.g. a review bot or `/review` command), trigger it per repo convention and address findings before merge.
 
 ## Merge
 

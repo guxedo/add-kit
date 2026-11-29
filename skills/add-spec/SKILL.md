@@ -18,7 +18,7 @@ Match effort to risk (same lanes as `add-dev`):
 ## Preflight (fail closed)
 
 1. Identify the target issue (`gh issue view <n>`). If none exists, create one first (`gh issue create`, label `needs-triage`) — specs attach to issues, never to chat.
-2. Check whether Pocock `to-spec` is installed: look for `to-spec/SKILL.md` under the agent's skills dirs (`~/.config/devin/skills`, `~/.agents/skills`, repo `.agents/skills/`). If found, read it fully and **bridge**: follow its methodology, override only the output contract below, and report provenance (upstream path + sha256). If missing, run the built-in interview — do not reconstruct Pocock's skill from memory.
+2. Check whether Pocock `to-spec` is installed: look for `to-spec/SKILL.md` under the agent's skills dirs (`~/.agents/skills`, `~/.claude/skills`, `~/.config/devin/skills`, repo `.agents/skills/` — wherever the harness scans). If found, read it fully and **bridge**: follow its methodology, override only the output contract below, and report provenance (upstream path + sha256). If missing, run the built-in interview — do not reconstruct Pocock's skill from memory.
 3. Read repo conventions (`AGENTS.md`/`CLAUDE.md`, `docs/agents/`) — they win.
 
 ## Spec contract
