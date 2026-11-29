@@ -94,6 +94,8 @@ Passing tests do not prove spec compliance; static inspection does not prove beh
 
 Classify each gap: implementation defect / missing test / plan gap / candidate new requirement (→ `add-spec` drift loop) / ambiguity. Never rewrite the spec to excuse a defect, never auto-expand scope.
 
+Structure the CONVERGE report as a verification summary when the repo defines multiple gates — build, typecheck, lint, tests, security checks, diff review — each with PASS/FAIL/SKIP and evidence. SKIP is honest; FAIL blocks the PR.
+
 ### 5. REVIEW — PR in English, references the issue
 
 ```bash
@@ -130,7 +132,7 @@ Other guardrails:
 - **Fail closed**: if `gh` auth, repo conventions or board state can't be verified, STOP and report `GUARDRAIL_BLOCKED` — don't improvise process.
 - **No silent scope**: discovering required extra work → new issue, not drive-by edits in the current PR.
 - **Evidence over claims**: report only commands/tests that actually ran, with results. Never claim tests, commits or artifacts that did not happen.
-- **Session independence**: assume zero context from previous sessions — GitHub issues, board and merged PRs are the memory. For long efforts, leave a `## Session state` comment on the issue (frontier, decisions, resume point) so any agent on any machine continues cold.
+- **Session independence**: assume zero context from previous sessions — GitHub issues, board and merged PRs are the memory. For long efforts, leave a `## Session state` comment on the issue (frontier, decisions, resume point) so any agent on any machine continues cold. **Update it before compacting context, pausing, or ending the session** — a stale resume point is worse than none.
 - **Human gates**: merging, releasing, and anything destructive require explicit user approval.
 
 ## Optional third-party helpers

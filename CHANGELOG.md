@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — 2026-11-29
+
+- New `references/HOOKS.md`: optional lifecycle hook patterns for ADD workflows — session-start frontier reminder, pre-compact session-state reminder, session-end hygiene, pre-push guardrail. Harness-agnostic, read-only by default, fail-silent.
+- `add-dev` CONVERGE report can now be structured as a verification summary (build / typecheck / lint / tests / security / diff — PASS/FAIL/SKIP with evidence) when the repo defines multiple gates.
+- `add-dev` session-state rule hardened: update `## Session state` before compacting, pausing or ending the session — a stale resume point is worse than none.
+
 ## 0.6.0 — 2026-11-29
 
 - `add-dev` CONVERGE hardened: behavioral acceptance criteria now require execution evidence (ran test, observed command output, exercised flow). Static analysis alone rates `NOT_VERIFIED`, never `VERIFIED`.
