@@ -1,6 +1,6 @@
 ---
 name: add-init
-description: Bootstrap an existing repository with ADD Kit conventions — triage labels, GitHub project board, docs/agents/ convention files and an AGENTS.md/CLAUDE.md section. Invoke when a repo has no issue-tracker conventions or the user asks to make a repo agent-ready.
+description: Use when a repo has no issue-tracker conventions or the user asks to make it agent-ready — adds ADD Kit triage labels, a project board, docs/agents/ files and an AGENTS.md/CLAUDE.md section.
 ---
 
 # ADD Init — make a repo agent-ready

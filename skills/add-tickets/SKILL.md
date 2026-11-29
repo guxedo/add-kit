@@ -1,6 +1,6 @@
 ---
 name: add-tickets
-description: Decompose an approved GitHub issue spec into vertical-slice child issues with native blocking edges. Use after add-spec when a spec is approved and the work splits into independently verifiable slices.
+description: Use after add-spec when a spec is approved and the work splits into independently verifiable slices — creates vertical-slice child issues with native blocking edges.
 ---
 
 # ADD Tickets — spec → GitHub sub-issues
@@ -36,9 +36,12 @@ Slices are **vertical** (end-to-end thin cuts), ordered, each mergeable on its o
 
 ```bash
 gh issue create --title "01 — <slice>" --label needs-triage --body "..."
-gh issue edit <parent> --add-sub-issue <child>
-gh api repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-id>
+gh issue edit <parent> --add-sub-issue <child>          # gh 2.94+
+# older gh: gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>
+gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>
 ```
+
+`<child-db-id>` / `<blocker-db-id>` are numeric **database ids** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`), not the `#number` or `node_id` — see `docs/agents/issue-tracker.md`.
 
 - Label children `needs-triage` by default — a human triage pass promotes to `ready-for-agent`. If the user explicitly approves the decomposition as implementation-ready, `ready-for-agent` is acceptable — say which you used.
 - Add children to the project board if one exists (`gh project item-add`).

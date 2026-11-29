@@ -13,6 +13,6 @@ Tickets ship as PRs, never direct pushes to `main`. See `docs/agents/code-review
 ## Working rules
 
 - Code, comments, docs, issues and PRs in English unless the repo says otherwise.
-- Specs go to GitHub issues (`ready-for-agent` label when fully specified); every feature or fix gets an issue BEFORE implementation.
+- Every feature or fix gets a GitHub issue BEFORE implementation (`ready-for-agent` label when fully specified). Medium/High specs are committed as `docs/specs/<slug>.md` and linked from the issue; lighter specs live in the issue body.
 - The repo's test suite is the merge gate: it must be green.
 - Resume work from GitHub (issues + project board), never from session memory.

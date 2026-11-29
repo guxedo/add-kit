@@ -5,7 +5,7 @@ A `SKILL.md` is a **runtime instruction contract for an agent**, not human-facin
 ## Frontmatter
 
 - `name`: kebab-case, matches the directory name.
-- `description`: ONE physical line, trigger words first — `"Use when …"` — quoted if it contains special chars. Keep under ~250 chars. This is what the harness matches on; make it specific.
+- `description`: ONE physical line, trigger words first — `"Use when …"` (or `Use before/after …`) — quoted if it contains special chars, no angle brackets. Max 250 chars (enforced by `scripts/check.sh`). This is what the harness matches on; make it specific.
 
 ## Body structure (recommended order)
 

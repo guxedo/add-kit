@@ -59,7 +59,8 @@ installable via `./install.sh --externals`.
 
 ## Install
 
-Requires `git`, `gh` (authenticated), and `python3`.
+Requires `git` and `gh`, authenticated with the `project` scope for the board
+(`gh auth refresh -s project` — `gh auth status` passes without it).
 
 ```bash
 git clone https://github.com/guxedo/add-kit && cd add-kit
@@ -70,10 +71,13 @@ git clone https://github.com/guxedo/add-kit && cd add-kit
 ./install.sh --uninstall # remove only add-kit symlinks
 ```
 
-`--externals`/`--all`/`--choose` clone each pack (depth 1) into
+`--externals`/`--all`/`--choose` clone each pack into
 `~/.local/share/add-kit/externals/` and symlink every `SKILL.md` found.
 Packs are optional — ADD Kit works without them. Add your own with a
-`<name>|<git-url>` line in `externals.txt`. Use `--dest PATH` to target a
+`<name>|<git-url>|<commit-sha>` line in `externals.txt`: skills are
+instructions your agent runs, so pin a commit you reviewed (unpinned packs
+auto-pull on every run and print a warning). Skill-name collisions are
+reported, never overwritten silently. Use `--dest PATH` to target a
 different skills directory.
 
 ## Quickstart
@@ -106,7 +110,7 @@ conventions, finds the frontier, and runs the loop.
 add-kit/
   skills/           # the six add-* skills (source of truth)
   templates/        # AGENTS.md snippet, agents/ docs, labels.txt
-  scripts/          # add-init.sh — idempotent repo bootstrap
+  scripts/          # add-init.sh — idempotent repo bootstrap; check.sh — repo self-checks (CI)
   references/       # WORKFLOW.md rationale, THIRD-PARTY-SKILLS.md
   externals.txt     # optional third-party skill packs
   install.sh        # symlinks skills; --externals/--all/--choose for packs

@@ -1,11 +1,11 @@
 ---
 name: add-architecture
-description: Architecture advisor and skill generator for any repo. Detects the current stack, proposes improvements, or designs a stack interactively with the user — then writes a repo-local architecture skill and living design doc. Invoke when setting up architecture governance, reviewing stack choices, or the user asks "what stack should I use".
+description: Use when reviewing a repo's stack, asked "what stack should I use", or setting up architecture governance — detects the stack, proposes or designs options with the user, writes a repo-local architecture skill + living doc.
 ---
 
 # ADD Architecture — architecture advisor + skill generator
 
-Produces a **repo-local** architecture skill (a generalized `gux-architecture`) tailored to the real codebase or the user's goals — never a one-size-fits-all template. The generated skill lives in the repo at `.agents/skills/architecture/` — the cross-agent skills convention (Claude Code, Codex, Devin, Cursor and others discover it) — so it travels with the repo, is versioned with the code, and works regardless of which agent opens the project. Do NOT write it under `.devin/skills/`, `.claude/`, `.cursor/` or any tool-specific directory: those are for tool-only adapters.
+Produces a **repo-local** architecture skill tailored to the real codebase or the user's goals — never a one-size-fits-all template. The generated skill lives in the repo at `.agents/skills/architecture/` — the cross-agent skills convention (Claude Code, Codex, Devin, Cursor and others discover it) — so it travels with the repo, is versioned with the code, and works regardless of which agent opens the project. Do NOT write it under `.devin/skills/`, `.claude/`, `.cursor/` or any tool-specific directory: those are for tool-only adapters.
 
 Three modes — pick with the user, don't assume:
 
@@ -78,8 +78,7 @@ Create `.agents/skills/architecture/SKILL.md` (repo root) filled with THIS repo'
 ```markdown
 ---
 name: architecture
-description: Architecture rules for <repo>. Highest priority over other skills'
-  output conventions. Use when designing, modeling or implementing any feature.
+description: Use when designing, modeling or implementing any feature in <repo> — stack, boundaries and stop conditions; these rules override other skills' output conventions.
 ---
 
 # Architecture — <repo>
@@ -108,7 +107,11 @@ requirement, read it and confirm coverage; if missing, update first, stop for ap
 
 - `architecture.md` (root) or `docs/architecture.md`: Purpose, Stack table, Module map (real paths), Key decisions (with date + rationale), Invariants. Mode C fills decisions; modes A/B document current state.
 - Register the skill + doc in every agent entrypoint the repo has — at minimum `AGENTS.md` and/or `CLAUDE.md` (one pointer line each: "Architecture rules live in `.agents/skills/architecture/SKILL.md`; living doc is `architecture.md`"). Check for `.github/copilot-instructions.md` or similar and add the same pointer if present.
-- Mode B/C: file improvement proposals as GitHub issues (`ready-for-human` or `needs-triage`), never implement silently.
+- Mode B/C: file improvement proposals as GitHub issues (`ready-for-human` or `needs-triage`), never implement silently. `gh issue create` is a protected action: preview the full issue list, get explicit approval, then create.
+
+## Gate
+
+End every run at a decision gate: files written + proposals listed → offer to review the generated skill, file the proposal issues, or stop. Committing the generated files follows the repo's rules — preview and approval first. Never advance automatically.
 
 ## Rules
 
