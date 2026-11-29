@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 — 2026-11-29
+
+- README: version badge now reads the latest GitHub tag (was hardcoded 0.3.0).
+- README quickstart: `add-init.sh` path is now generic (`<path-to-add-kit-clone>`) instead of a machine-specific `~/workspace/...` path, plus the "run add-init" agent alternative.
+
 ## 0.7.0 — 2026-11-29
 
 - New `references/HOOKS.md`: optional lifecycle hook patterns for ADD workflows — session-start frontier reminder, pre-compact session-state reminder, session-end hygiene, pre-push guardrail. Harness-agnostic, read-only by default, fail-silent.

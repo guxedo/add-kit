@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license" /></a>
-  <img src="https://img.shields.io/badge/version-0.3.0-green" alt="version" />
+  <img src="https://img.shields.io/github/v/tag/guxedo/add-kit?label=version" alt="version" />
   <img src="https://img.shields.io/badge/agents-Devin%20%C2%B7%20Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20any-lightgrey" alt="agent-agnostic" />
 </p>
 
@@ -82,13 +82,16 @@ different skills directory.
 # 1. Install the skills (once per machine)
 git clone https://github.com/guxedo/add-kit && cd add-kit && ./install.sh
 
-# 2. Initialize a repo (once per repo)
+# 2. Initialize a repo (once per repo) — run from INSIDE the target repo
 cd /path/to/your-repo
-~/workspace/add-kit/scripts/add-init.sh owner/repo   # or: ../add-kit/scripts/add-init.sh
+<path-to-add-kit-clone>/scripts/add-init.sh owner/repo   # e.g. ~/add-kit/scripts/add-init.sh
+# or just ask your agent: "run add-init"
 
 # 3. Work the frontier — in any agent, on any machine
 gh issue list --label ready-for-agent
 ```
+
+`<path-to-add-kit-clone>` is wherever you cloned add-kit on that machine.
 
 `add-init.sh` is idempotent: it creates the five triage labels, a user-level
 project board (Status + Priority fields), `docs/agents/` convention docs, and
