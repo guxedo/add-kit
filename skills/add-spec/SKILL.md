@@ -26,7 +26,7 @@ Match effort to risk (same lanes as `add-dev`):
 Whatever the source, the spec on the issue must contain:
 
 - **Problem**: what and why, in one paragraph.
-- **Requirements**: numbered, stable IDs `REQ-001`, `REQ-002`… each binary-verifiable.
+- **Requirements**: numbered, stable IDs `REQ-001`, `REQ-002`… each binary-verifiable. For event-driven or conditional requirements, prefer EARS-style phrasing — `WHEN <trigger>, THE system SHALL <response>` / `IF <condition>, THEN …` / `WHILE <state>, …` — it removes temporal ambiguity; it's a recommended convention, not mandatory.
 - **Acceptance criteria**: `AC-001`… mapped to REQs, Given/When/Then where useful.
 - **Non-goals**: explicit out-of-scope.
 - **Open questions**: unresolved items — these block `ready-for-agent`, not implementation of the resolved parts.

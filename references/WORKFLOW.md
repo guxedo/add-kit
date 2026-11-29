@@ -53,10 +53,21 @@ Total context needed: repo conventions file + the issue body. Nothing else.
 
 Issues are the spec surface, but not every issue arrives fully specified:
 
-- **`add-spec`**: authors/revises the `## Spec` section on an issue (REQ/AC IDs, non-goals, open questions) and runs the drift loop (ADDED/MODIFIED/REMOVED deltas need explicit approval). Bridges Pocock `to-spec` when installed.
-- **`add-tickets`**: decomposes an *approved* spec into sub-issues with native blocked-by edges. Bridges Pocock `to-tickets`. Proportional — trivial work stays as plan steps.
+- **`add-spec`**: authors/revises the `## Spec` section on an issue (REQ/AC IDs, non-goals, open questions; EARS-style phrasing recommended for event-driven requirements) and runs the drift loop (ADDED/MODIFIED/REMOVED deltas need explicit approval). Bridges Pocock `to-spec` when installed.
+- **`add-tickets`**: decomposes an *approved* spec into a **ticket breakdown** — child issues ("tickets") with native blocked-by edges. Bridges Pocock `to-tickets`. Proportional — trivial work stays as plan steps.
 
 Both treat GitHub mutations as protected actions (preview + approval). See `skills/add-spec/SKILL.md` and `skills/add-tickets/SKILL.md`.
+
+### Artifact naming (canonical vocabulary)
+
+| Concept | add-kit name | Where it lives |
+|---|---|---|
+| Spec | **spec** (`## Spec` section) | Issue body / pinned comment |
+| Decomposition output | **ticket** (child issue); the set is a **ticket breakdown** | GitHub sub-issues |
+| Blocking relation | **blocked by** | Native issue dependency (+ `Blocked by:` fallback line) |
+| Session memory | **session state** comment | Issue comment (`## Session state`) |
+
+There is no `tasks.md`: a ticket IS the task — a live tracker object with its own body, labels, assignee, board card, comments and edges, not a checkbox in a file. Status comes from GitHub (open/closed, board column), never from `[x]` marks.
 
 ## What this workflow is NOT
 
