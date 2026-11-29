@@ -5,7 +5,7 @@ description: Architecture advisor and skill generator for any repo. Detects the 
 
 # ADD Architecture — architecture advisor + skill generator
 
-Produces a **repo-local** architecture skill (a generalized `gux-architecture`) tailored to the real codebase or the user's goals — never a one-size-fits-all template. The generated skill lives in the repo (`.devin/skills/architecture/`), travels with it, versioned with the code.
+Produces a **repo-local** architecture skill (a generalized `gux-architecture`) tailored to the real codebase or the user's goals — never a one-size-fits-all template. The generated skill lives in the repo at `.agents/skills/architecture/` — the cross-agent skills convention (Claude Code, Codex, Devin, Cursor and others discover it) — so it travels with the repo, is versioned with the code, and works regardless of which agent opens the project. Do NOT write it under `.devin/skills/`, `.claude/`, `.cursor/` or any tool-specific directory: those are for tool-only adapters.
 
 Three modes — pick with the user, don't assume:
 
@@ -73,7 +73,7 @@ Loop ends when the user explicitly approves the stack or says "document as-is". 
 
 ## Phase 5 — Write the generated skill
 
-Create `.devin/skills/architecture/SKILL.md` filled with THIS repo's facts — real paths, real stack, real boundaries, real stop conditions:
+Create `.agents/skills/architecture/SKILL.md` (repo root) filled with THIS repo's facts — real paths, real stack, real boundaries, real stop conditions. `.agents/skills/` is the tool-agnostic location: every major agent harness scans it. If the repo already has tool-specific skill dirs (`.devin/skills/`, `.claude/skills/`), do not duplicate the skill there — agents that support `.agents/` read it natively, and for harnesses that don't, the pointer in AGENTS.md/CLAUDE.md (Phase 6) carries the rules.
 
 ```markdown
 ---
@@ -107,7 +107,7 @@ requirement, read it and confirm coverage; if missing, update first, stop for ap
 ## Phase 6 — Living doc + registration
 
 - `architecture.md` (root) or `docs/architecture.md`: Purpose, Stack table, Module map (real paths), Key decisions (with date + rationale), Invariants. Mode C fills decisions; modes A/B document current state.
-- Point to it from `AGENTS.md`/`CLAUDE.md`.
+- Register the skill + doc in every agent entrypoint the repo has — at minimum `AGENTS.md` and/or `CLAUDE.md` (one pointer line each: "Architecture rules live in `.agents/skills/architecture/SKILL.md`; living doc is `architecture.md`"). Check for `.github/copilot-instructions.md` or similar and add the same pointer if present.
 - Mode B/C: file improvement proposals as GitHub issues (`ready-for-human` or `needs-triage`), never implement silently.
 
 ## Rules

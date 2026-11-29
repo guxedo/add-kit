@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `add-architecture`: generated skill now writes to `.agents/skills/architecture/` (cross-agent convention) instead of `.devin/skills/`; registration pointers required in AGENTS.md/CLAUDE.md and any other agent entrypoints.
+
 ## 0.2.0 — 2026-11-29
 
 - New skill `add-architecture`: generates a repo-local architecture skill + living design doc, detecting the real stack and proposing the right boundaries style.
