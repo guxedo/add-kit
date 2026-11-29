@@ -90,7 +90,9 @@ Compare the actual diff + observed test results to the issue's requirements/ACs.
 - `MISSING` — required behavior absent.
 - `NOT_VERIFIED` — couldn't check (never imply coverage you didn't run).
 
-Passing tests do not prove spec compliance; static inspection does not prove behavior. Classify each gap: implementation defect / missing test / plan gap / candidate new requirement (→ `add-spec` drift loop) / ambiguity. Never rewrite the spec to excuse a defect, never auto-expand scope.
+Passing tests do not prove spec compliance; static inspection does not prove behavior. **Behavioral acceptance criteria require execution evidence** — a test that ran, a command whose output was observed, a flow exercised end-to-end. Static analysis alone rates `NOT_VERIFIED`, never `VERIFIED`. If the repo lacks a way to exercise a behavior, say so and flag it — do not upgrade the rating anyway.
+
+Classify each gap: implementation defect / missing test / plan gap / candidate new requirement (→ `add-spec` drift loop) / ambiguity. Never rewrite the spec to excuse a defect, never auto-expand scope.
 
 ### 5. REVIEW — PR in English, references the issue
 

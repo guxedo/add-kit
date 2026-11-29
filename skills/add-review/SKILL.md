@@ -60,3 +60,20 @@ Rules:
 ## Iteration
 
 After fixes, re-review only the changed sections — pass the delta plus the original findings, not the whole history. Stop when findings are resolved or the user accepts residual risk explicitly.
+
+## Escalation: dual-judge mode (high stakes)
+
+For high-stakes reviews — pre-merge on critical paths, security/data-touching changes, or when a single review still surfaces disagreements — escalate to **two blind judges**:
+
+1. Spawn TWO independent subagents in parallel with the same review packet. Neither knows the other exists — no cross-contamination, identical rubric.
+2. Synthesize a verdict table:
+
+   | Verdict | Meaning | Action |
+   |---|---|---|
+   | **Confirmed** | Found by BOTH judges | High confidence — fix immediately |
+   | **Suspect A / B** | Found by only one | Triage against sources before acting |
+   | **Contradiction** | Judges disagree on the same point | Flag for human decision |
+
+3. If confirmed issues exist, apply fixes, then re-launch both judges fresh (new subagents, same blind protocol). **Maximum 2 fix iterations** — if still failing, escalate to the human with the full history. Two clean verdicts = approved.
+
+The orchestrator coordinates and synthesizes — it never does the reviewing itself.

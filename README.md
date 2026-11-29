@@ -126,6 +126,7 @@ add-kit/
 ## Learn more
 
 - [`references/WORKFLOW.md`](references/WORKFLOW.md) — loop rationale, ticket states, resume protocol
+- [`references/SKILL-STYLE.md`](references/SKILL-STYLE.md) — conventions for authoring SKILL.md files
 - [`references/THIRD-PARTY-SKILLS.md`](references/THIRD-PARTY-SKILLS.md) — optional external skill packs
 - [`CHANGELOG.md`](CHANGELOG.md) — release history
 
