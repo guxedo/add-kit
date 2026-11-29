@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-11-29
+
+- Spec model refined: Medium/High specs now live as committed `docs/specs/<slug>.md` files (versioned with the code, diff-able in PRs, reviewable by `add-review`); the GitHub issue stays the tracker entry linking to the spec and carrying status/session state. Low/Medium-light work keeps the `## Spec` issue section. Spec file wins over issue section when both exist — never two divergent copies.
+- `add-tickets`: child issues now reference the spec path (`Spec: docs/specs/<slug>.md`) alongside `Satisfies: REQ-###, AC-###`.
+- `add-spec`: EARS-style phrasing recommended (not mandatory) for event-driven/conditional requirements; canonical artifact vocabulary documented in WORKFLOW.md.
+
 ## 0.4.0 — 2026-11-29
 
 - New skill `add-review`: fresh-eyes review of specs, plans and diffs via a context-isolated subagent. Assembles a review packet containing only the artifact + referenced sources — never the drafting conversation. Fails honestly on harnesses without subagent support.

@@ -53,8 +53,8 @@ Total context needed: repo conventions file + the issue body. Nothing else.
 
 Issues are the spec surface, but not every issue arrives fully specified:
 
-- **`add-spec`**: authors/revises the `## Spec` section on an issue (REQ/AC IDs, non-goals, open questions; EARS-style phrasing recommended for event-driven requirements) and runs the drift loop (ADDED/MODIFIED/REMOVED deltas need explicit approval). Bridges Pocock `to-spec` when installed.
-- **`add-tickets`**: decomposes an *approved* spec into a **ticket breakdown** — child issues ("tickets") with native blocked-by edges. Bridges Pocock `to-tickets`. Proportional — trivial work stays as plan steps.
+- **`add-spec`**: authors/revises the spec — a committed `docs/specs/<slug>.md` for Medium/High work (versioned with the code, diff-able in PRs) or a `## Spec` section on the issue for lighter cases (REQ/AC IDs, non-goals, open questions; EARS-style phrasing recommended for event-driven requirements). Runs the drift loop (ADDED/MODIFIED/REMOVED deltas need explicit approval). The issue links to the spec file and carries status/session state — never two divergent copies. Bridges Pocock `to-spec` when installed.
+- **`add-tickets`**: decomposes an *approved* spec into a **ticket breakdown** — child issues ("tickets") with native blocked-by edges, each referencing the spec path and the REQ/AC it satisfies. Bridges Pocock `to-tickets`. Proportional — trivial work stays as plan steps.
 
 Both treat GitHub mutations as protected actions (preview + approval). See `skills/add-spec/SKILL.md` and `skills/add-tickets/SKILL.md`.
 
@@ -62,7 +62,9 @@ Both treat GitHub mutations as protected actions (preview + approval). See `skil
 
 | Concept | add-kit name | Where it lives |
 |---|---|---|
-| Spec | **spec** (`## Spec` section) | Issue body / pinned comment |
+| Spec (Medium/High) | **spec file** `docs/specs/<slug>.md` | Repo, versioned with code |
+| Spec (Low/Medium-light) | **`## Spec` section** | Issue body |
+| Tracker entry | **issue** (epic or ticket) — links to the spec | GitHub |
 | Decomposition output | **ticket** (child issue); the set is a **ticket breakdown** | GitHub sub-issues |
 | Blocking relation | **blocked by** | Native issue dependency (+ `Blocked by:` fallback line) |
 | Session memory | **session state** comment | Issue comment (`## Session state`) |

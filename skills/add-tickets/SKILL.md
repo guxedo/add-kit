@@ -13,7 +13,7 @@ Only when decomposition adds value: independently testable vertical slices, mean
 
 ## Preflight (fail closed)
 
-1. The parent spec must be **approved** — an issue with `## Spec` (REQ/AC IDs) that the user signed off. Unapproved spec → run `add-spec` first or stop. Never decompose assumptions.
+1. The parent spec must be **approved** — either a `## Spec` section on the issue or an approved `docs/specs/<slug>.md` the issue links to, signed off by the user. Unapproved spec → run `add-spec` first or stop. Never decompose assumptions.
 2. Check Pocock `to-tickets`: `to-tickets/SKILL.md` under the agent's skills dirs. If found, read fully and **bridge** (follow its methodology, override only the output contract, report path + sha256). If missing, decompose directly with the contract below.
 3. `gh auth status` must pass. Repo must be ADD-initialized (labels exist — run `add-init`'s script if not).
 
@@ -22,6 +22,7 @@ Only when decomposition adds value: independently testable vertical slices, mean
 Each child issue body:
 
 - `Part of #<parent>` line at top.
+- `Spec: docs/specs/<slug>.md` (or `Spec: #<parent> §Spec` when spec lives on the issue).
 - Slice objective: one independently verifiable outcome.
 - `Satisfies: REQ-###, AC-###` — traceability to the parent spec.
 - Acceptance criteria specific to the slice.

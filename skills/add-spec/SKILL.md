@@ -1,19 +1,21 @@
 ---
 name: add-spec
-description: Author or revise a durable spec for a GitHub issue — the WHAT (numbered, verifiable requirements), never the HOW. Use when a ticket needs a real spec before implementation, when refining an issue body, or when spec drift is detected mid-work.
+description: Author or revise a durable spec for a GitHub-tracked effort — committed spec file (docs/specs/) or issue spec section. The WHAT (numbered, verifiable requirements), never the HOW. Use when a ticket needs a real spec before implementation, when refining a spec, or when spec drift is detected mid-work.
 ---
 
 # ADD Spec — spec authoring for GitHub issues
 
-The spec lives **on the GitHub issue** — body for the WHAT, comments for amendments. Never spec-only-in-chat. This skill is the GitHub-native counterpart of spec-driven workflows: it can drive the installed Pocock `to-spec` skill as a bridge, or run its own lightweight interview when that skill isn't installed.
+The spec lives in the **repo** (`docs/specs/<slug>.md`, versioned with the code) for Medium/High work, or as a `## Spec` section on the GitHub issue for lighter cases — the issue always links to it and carries status. Never spec-only-in-chat. This skill is the GitHub-native counterpart of spec-driven workflows: it can drive the installed Pocock `to-spec` skill as a bridge, or run its own lightweight interview when that skill isn't installed.
 
-## When to spec
+## When to spec — and where it lives
 
 Match effort to risk (same lanes as `add-dev`):
 
 - **Low**: skip this skill — a clear issue body with acceptance criteria is the spec.
-- **Medium**: spec section inside the issue body (`## Spec`).
-- **High** or ambiguous: dedicated spec — still on the issue (pinned comment or `docs/specs/<slug>.md` if the repo has that convention; check `docs/agents/`).
+- **Medium**: `## Spec` section inside the issue body, **or** `docs/specs/<slug>.md` if the repo already uses that convention (check `docs/agents/` and existing `docs/specs/`).
+- **High** or ambiguous: **`docs/specs/<slug>.md` committed to the repo** — versioned with the code, diff-able in PRs, reviewable by `add-review`. The issue body links to it and keeps status/session state. Prefer landing the spec file in the implementation PR, or a small docs PR first if it needs approval before coding.
+
+The spec file is canonical once it exists; the issue is the tracker entry that points at it. Never keep two divergent copies — if both exist, the file wins and the issue section becomes a summary + link.
 
 ## Preflight (fail closed)
 
@@ -35,9 +37,18 @@ The spec is the **WHAT**, not the HOW. Implementation detail lives in the PR.
 
 ## Writing it
 
-- New spec: `gh issue edit <n> --body "<full body with spec section>"` — preserve existing body content, append/rewrite the spec section only. Show the diff intent before writing if the body already has content.
-- Revision: same mechanism; keep REQ/AC IDs stable — never renumber silently.
-- Verify after writing: `gh issue view <n>` and confirm the spec section rendered.
+**Spec file** (`docs/specs/<slug>.md`):
+
+- Create the file in the repo working tree. Committing follows the repo's rules and the protected-action policy — preview the exact `git add`/`commit`/`push` (or PR) and get approval first.
+- File header: title, status (`draft` → `approved`), link back to the tracking issue, date.
+- Slug: short kebab-case derived from the issue title.
+
+**Issue section** (`## Spec` in body):
+
+- `gh issue edit <n> --body "<full body with spec section>"` — preserve existing body content, append/rewrite the spec section only. When a spec file exists, the section holds a one-line pointer (`Spec: docs/specs/<slug>.md`) plus any issue-local acceptance notes.
+- Show the diff intent before writing if the body already has content.
+
+**Both**: keep REQ/AC IDs stable across revisions — never renumber silently. After writing, verify (`gh issue view` / read the file back) and update the issue's `## Session state` comment if one exists.
 
 ## Spec drift loop
 
@@ -47,7 +58,7 @@ Trigger: mid-work discovery, review feedback, or grilling that may change scope/
 2. Classify the finding: `requirement change` / `design` / `test-only` / `naming` / `unclear`.
 3. Propose a minimal **ADDED / MODIFIED / REMOVED** delta with impacted REQ/AC IDs.
 4. Get **explicit user approval** before editing material requirements. Understanding, hypotheses, review comments and test results are never approval.
-5. After approval: update the issue, comment the decision, tell `add-dev` to re-validate affected work. Cosmetic feedback does not touch the spec.
+5. After approval: update the spec file (the diff IS the reviewable record) and/or issue section, comment the decision on the issue, tell `add-dev` to re-validate affected work. Cosmetic feedback does not touch the spec.
 
 ## Gate
 
