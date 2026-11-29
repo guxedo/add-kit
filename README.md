@@ -11,9 +11,11 @@ GitHub is the source of truth: **issues are specs, the project board is the queu
 ```
 add-kit/
   skills/
-    add-dev/      # the workflow: resume → claim → implement → verify → review
+    add-dev/      # the workflow: resume → claim → implement → verify → converge → PR
     add-init/     # bootstrap a repo with ADD conventions
-    add-architecture/ # generate a repo-local architecture skill + living doc
+    add-architecture/ # stack review + repo-local architecture skill generation
+    add-spec/     # author/revise issue specs (REQ/AC, drift loop; bridges to-spec)
+    add-tickets/  # decompose approved specs into sub-issues (bridges to-tickets)
   templates/
     AGENTS.md.snippet
     agents/       # issue-tracker.md, triage-labels.md, code-review.md
@@ -31,7 +33,7 @@ add-kit/
 
 ```bash
 git clone https://github.com/guxedo/add-kit && cd add-kit
-./install.sh             # symlinks add-dev + add-init + add-architecture
+./install.sh             # symlinks all add-* skills
 ./install.sh --externals # installs ALL packs in externals.txt
 ./install.sh --all       # same as --externals
 ./install.sh --choose    # interactive picker: choose which packs to install

@@ -17,6 +17,28 @@ Before doing anything, read the repo's own conventions — they win over this sk
 
 Canonical triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
 
+## Risk lanes — classify at claim, state it in a comment
+
+| Lane | When | Path |
+|---|---|---|
+| **Low** (fast lane) | Typo, config, trivial fix, small scoped change | Single short gate: summarize + plan + "approve / adjust / stop". Spec optional; analyze/converge run inline. |
+| **Medium** | Feature with clear scope, touches multiple files | Spec section in issue body (`add-spec` if needed); test mapping in plan; REQ/AC IDs. |
+| **High** | Ambiguous requirements, architecture/data/security impact, multi-service | Full spec + `add-tickets` decomposition; explicit test strategy; traceability. |
+
+Re-classify upward when new evidence raises risk. Never create every optional artifact — proportionality is the point.
+
+## Decision gates
+
+The loop has explicit gates; only an explicit user choice advances:
+
+1. **Claim gate**: ticket understood well enough to implement? If not → `needs-info`, move on.
+2. **Plan gate** (required for Medium/High, single short gate for Low): present plan + risk lane, STOP.
+3. **Implementation**: routine iterations inside approved scope need no re-approval. Material scope/architecture change → STOP, present findings, request renewed approval.
+4. **Converge gate**: before opening the PR, report per-requirement status (below) and STOP if anything is PARTIAL/MISSING without an explicit decision.
+5. **Merge**: always human unless repo rules delegate it.
+
+Present choices as actions and outcomes ("implement", "revise plan", "stop"), not internal skill names.
+
 ## The loop
 
 ### 1. RESUME — find the frontier
@@ -59,6 +81,17 @@ git checkout -b issue-<n>-<slug>
 - **Tests are the gate**: run the repo's own verification before opening the PR — its documented test command (e.g. `pnpm vitest run`, `pytest`, `go test ./...`), plus lint/typecheck if configured. All green or the PR doesn't open.
 - Never commit secrets, never read `.env*` files (repo rules typically forbid it).
 
+### 4b. CONVERGE — verify against the spec before the PR
+
+Compare the actual diff + observed test results to the issue's requirements/ACs. Report per requirement:
+
+- `VERIFIED` — evidence exists (test name, command output).
+- `PARTIAL` — some criteria met, gap identified.
+- `MISSING` — required behavior absent.
+- `NOT_VERIFIED` — couldn't check (never imply coverage you didn't run).
+
+Passing tests do not prove spec compliance; static inspection does not prove behavior. Classify each gap: implementation defect / missing test / plan gap / candidate new requirement (→ `add-spec` drift loop) / ambiguity. Never rewrite the spec to excuse a defect, never auto-expand scope.
+
 ### 5. REVIEW — PR in English, references the issue
 
 ```bash
@@ -84,20 +117,29 @@ Specs never live only in chat. Before implementing anything new:
 
 ## Guardrails
 
-- **Fail closed**: if `gh` auth, repo conventions or board state can't be verified, STOP and report — don't improvise process.
+Protected actions — **preview the exact command + targets, get explicit approval, then STOP**. Applies to subagents and scripts too; approval for one action never grants another:
+
+- Git mutations: `add`, `commit`, `push`, branch changes, force-push, rebases.
+- GitHub mutations: `gh issue create/edit/close/reopen`, label changes, `gh pr create/merge/close`, project board edits, sub-issue/dependency changes.
+- Anything destructive: deletes, history rewrites, `--force`.
+
+Other guardrails:
+
+- **Fail closed**: if `gh` auth, repo conventions or board state can't be verified, STOP and report `GUARDRAIL_BLOCKED` — don't improvise process.
 - **No silent scope**: discovering required extra work → new issue, not drive-by edits in the current PR.
-- **Evidence over claims**: report only commands/tests that actually ran, with results.
-- **Session independence**: assume zero context from previous sessions — GitHub issues, board and merged PRs are the memory. Optionally mirror durable decisions into `docs/` or ADRs per repo convention.
-- **Human gates**: merging, releasing, force-pushing, deleting branches/issues, and anything destructive require explicit user approval.
+- **Evidence over claims**: report only commands/tests that actually ran, with results. Never claim tests, commits or artifacts that did not happen.
+- **Session independence**: assume zero context from previous sessions — GitHub issues, board and merged PRs are the memory. For long efforts, leave a `## Session state` comment on the issue (frontier, decisions, resume point) so any agent on any machine continues cold.
+- **Human gates**: merging, releasing, and anything destructive require explicit user approval.
 
 ## Optional third-party helpers
 
-If installed, these Pocock-suite skills complement the loop — check availability before naming them:
+If installed, these skills complement the loop — check availability before naming them:
 
+- `add-spec` — author/revise the issue spec (REQ/AC, drift loop). Bridges Pocock `to-spec` when present.
+- `add-tickets` — decompose an approved spec into sub-issues with blocking edges. Bridges Pocock `to-tickets`.
+- `add-architecture` — stack review and repo-local architecture skill generation.
 - `wayfinder` — map issue + child tickets for large efforts.
-- `to-tickets` — break a spec into tracer-bullet tickets with blocking edges.
-- `to-spec` / `implement-spec` — spec authoring and spec-anchored implementation.
 - `triage` — needs-triage → ready-for-agent promotion pass.
-- `grilling` — stress-test a spec before marking it ready.
+- `grilling` / `grill-with-docs` — stress-test a spec or plan before approval.
 
 They are helpers, not requirements: the loop above works without them.

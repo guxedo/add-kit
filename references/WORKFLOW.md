@@ -49,6 +49,15 @@ gh issue list --label ready-for-agent --state open
 
 Total context needed: repo conventions file + the issue body. Nothing else.
 
+## Spec and decomposition
+
+Issues are the spec surface, but not every issue arrives fully specified:
+
+- **`add-spec`**: authors/revises the `## Spec` section on an issue (REQ/AC IDs, non-goals, open questions) and runs the drift loop (ADDED/MODIFIED/REMOVED deltas need explicit approval). Bridges Pocock `to-spec` when installed.
+- **`add-tickets`**: decomposes an *approved* spec into sub-issues with native blocked-by edges. Bridges Pocock `to-tickets`. Proportional — trivial work stays as plan steps.
+
+Both treat GitHub mutations as protected actions (preview + approval). See `skills/add-spec/SKILL.md` and `skills/add-tickets/SKILL.md`.
+
 ## What this workflow is NOT
 
 - Not a replacement for the repo's engineering conventions — those live in AGENTS.md/CLAUDE.md and always win.
