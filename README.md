@@ -31,12 +31,14 @@ add-kit/
 ```bash
 git clone https://github.com/guxedo/add-kit && cd add-kit
 ./install.sh             # symlinks add-dev + add-init into ~/.config/devin/skills
-./install.sh --externals # also installs optional third-party packs (see externals.txt)
+./install.sh --externals # installs ALL packs in externals.txt
+./install.sh --all       # same as --externals
+./install.sh --choose    # interactive picker: choose which packs to install
 ./install.sh --dry-run   # preview
 ./install.sh --uninstall
 ```
 
-`--externals` clones each pack listed in `externals.txt` (depth 1) into `~/.local/share/add-kit/externals/` and symlinks every `SKILL.md` it finds. Packs are optional helpers — ADD Kit works without them. Edit `externals.txt` to add/remove packs (`<name>|<git-url>` per line).
+`--externals`/`--all`/`--choose` clone each selected pack (depth 1) into `~/.local/share/add-kit/externals/` and symlink every `SKILL.md` it finds. Packs are optional helpers — ADD Kit works without them. Edit `externals.txt` to add/remove packs (`<name>|<git-url>` per line).
 
 Requirements: `git`, `gh` (authenticated) for repo operations, `python3` for `add-init.sh`.
 
