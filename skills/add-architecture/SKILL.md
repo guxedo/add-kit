@@ -11,8 +11,8 @@ Three modes — pick with the user, don't assume:
 
 | Mode | When | Output |
 |---|---|---|
-| **A. Document** | Existing repo, conventions already work | Skill + living doc describing reality |
-| **B. Improve** | Existing repo, user wants better structure | Skill + doc + concrete refactor proposals (as issues) |
+| **A. Document** | Existing repo, conventions already work | Skill + living doc describing reality (after stack review) |
+| **B. Improve** | Existing repo, user wants better structure | Skill + doc + accepted improvements as issues |
 | **C. Design** | Greenfield or major rewrite | Interactive stack design → skill + doc + ADRs |
 
 ## Phase 1 — Detect (always, evidence not guesses)
@@ -55,7 +55,23 @@ For each proposal: **why it fits THIS project** (referencing detected facts and 
 
 For mode B specifically: propose incremental paths (strangler fig, package extraction) rather than big-bang rewrites; each proposal becomes a GitHub issue, not silent scope.
 
-## Phase 4 — Write the generated skill
+## Phase 4 — Stack review loop (modes A and B always; C after choices)
+
+**Present the detected stack to the user first** — a table of layer → current choice → evidence (file/dep that proves it) → health verdict (keep / improve / replace). Never silently proceed.
+
+Then run the review loop until the user is satisfied:
+
+1. **Show improvements**: for each weak layer, 1-3 concrete options with tradeoffs and fit-to-this-project reasoning.
+2. **Take user input in all directions**:
+   - Accept a suggestion → record the decision
+   - Reject with reason → record why (it becomes a documented constraint)
+   - Counter-propose ("what about X?") → evaluate honestly, adopt or rebut with evidence
+   - Add requirements the analysis missed → re-run detection if needed
+3. **Apply accepted changes** to the artifacts: the generated skill's Stack/Boundaries sections, the living doc's decisions table, and — for code-level changes — GitHub issues (`ready-for-human`/`needs-triage`), never silent edits.
+
+Loop ends when the user explicitly approves the stack or says "document as-is". For mode C, this loop runs per layer during selection; for A/B it runs once over the detected stack.
+
+## Phase 5 — Write the generated skill
 
 Create `.devin/skills/architecture/SKILL.md` filled with THIS repo's facts — real paths, real stack, real boundaries, real stop conditions:
 
@@ -88,7 +104,7 @@ requirement, read it and confirm coverage; if missing, update first, stop for ap
 <repo-specific triggers>
 ```
 
-## Phase 5 — Living doc + registration
+## Phase 6 — Living doc + registration
 
 - `architecture.md` (root) or `docs/architecture.md`: Purpose, Stack table, Module map (real paths), Key decisions (with date + rationale), Invariants. Mode C fills decisions; modes A/B document current state.
 - Point to it from `AGENTS.md`/`CLAUDE.md`.
