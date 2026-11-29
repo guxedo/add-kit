@@ -1,0 +1,65 @@
+# ADD Kit
+
+**Agent-Driven Development Toolkit** — human-led, agent-driven, spec-anchored.
+
+An agent-agnostic, spec-anchored toolkit for AI-assisted software engineering: structured workflows, reusable skills, GitHub-native project conventions, and human oversight throughout the development lifecycle.
+
+GitHub is the source of truth: **issues are specs, the project board is the queue, the test suite is the gate, PRs are the only way to `main`.** Works with any agent (Devin, Claude Code, Codex, OpenCode) on any machine — resume by reading GitHub, not session memory.
+
+## Layout
+
+```
+add-kit/
+  skills/
+    add-dev/      # the workflow: resume → claim → implement → verify → review
+    add-init/     # bootstrap a repo with ADD conventions
+  templates/
+    AGENTS.md.snippet
+    agents/       # issue-tracker.md, triage-labels.md, code-review.md
+    labels.txt    # canonical triage labels
+  scripts/
+    add-init.sh   # idempotent repo bootstrap (labels + project + docs)
+  references/
+    WORKFLOW.md             # loop rationale, ticket states, resume protocol
+    THIRD-PARTY-SKILLS.md   # optional helper skills
+  externals.txt   # optional third-party skill packs for --externals
+  install.sh      # symlinks skills; --externals installs packs
+```
+
+## Install
+
+```bash
+git clone https://github.com/guxedo/add-kit && cd add-kit
+./install.sh             # symlinks add-dev + add-init into ~/.config/devin/skills
+./install.sh --externals # also installs optional third-party packs (see externals.txt)
+./install.sh --dry-run   # preview
+./install.sh --uninstall
+```
+
+`--externals` clones each pack listed in `externals.txt` (depth 1) into `~/.local/share/add-kit/externals/` and symlinks every `SKILL.md` it finds. Packs are optional helpers — ADD Kit works without them. Edit `externals.txt` to add/remove packs (`<name>|<git-url>` per line).
+
+Requirements: `git`, `gh` (authenticated) for repo operations, `python3` for `add-init.sh`.
+
+## Initialize a repo
+
+```bash
+./scripts/add-init.sh owner/repo            # labels + project + report
+# run from inside the target clone to also write docs/agents/ + AGENTS.md section
+```
+
+Creates: triage labels, a user-level project board (Status: Todo/In Progress/Done, Priority: High/Medium/Low), `docs/agents/` convention docs, and an agent-conventions section in `AGENTS.md`/`CLAUDE.md` — all idempotent.
+
+## The loop (short version)
+
+1. **Resume**: `gh issue list --label ready-for-agent` → pick unblocked, unassigned, highest priority.
+2. **Claim**: assign self + card to In Progress.
+3. **Implement**: issue body is the spec; branch `issue-N-slug`; never push to `main`.
+4. **Verify**: repo's own test suite green — that IS the gate.
+5. **Review**: PR in English with `Closes #N` + test evidence.
+6. **Close**: card to Done on merge.
+
+Full detail: `skills/add-dev/SKILL.md`, `references/WORKFLOW.md`.
+
+## Status
+
+v0.1.0 — GitHub-native, agent-agnostic, test-gated. In production on personal product repos.

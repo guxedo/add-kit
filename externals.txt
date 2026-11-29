@@ -1,0 +1,7 @@
+# External skill packs installed by ./install.sh --externals
+# Format: <pack-name>|<git-url>   (# comments allowed)
+# Each pack is cloned depth-1; every dir containing a SKILL.md is symlinked.
+
+# Matt Pocock skill suite — spec/ticket helpers referenced by add-dev
+# (wayfinder, to-tickets, to-spec, implement-spec, triage, grilling, code-review...)
+mattpocock-skills|https://github.com/mattpocock/skills

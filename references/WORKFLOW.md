@@ -1,0 +1,55 @@
+# WORKFLOW — ADD Dev loop detail
+
+The executable loop lives in `skills/add-dev/SKILL.md`. This document is the rationale and the edge cases.
+
+## Why GitHub is the source of truth
+
+Sessions end, machines change, agents change. Anything not on GitHub is lost. Therefore:
+
+- **Specs** = issue bodies (with comments for amendments). Never spec-only-in-chat.
+- **Queue** = project board (Status + Priority). The frontier query is mechanical: open + `ready-for-agent` + unassigned + unblocked.
+- **Memory** = merged PRs, closed issues, `docs/` decisions. Agents resume by reading, not by being told.
+- **Gate** = the repo's own test suite. No separate "workflow tests" — the product's tests ARE the verification.
+
+## Ticket states
+
+```
+needs-triage ──▶ needs-info ──▶ ready-for-agent ──▶ (claimed) ──▶ PR ──▶ Done
+                     ▲                                              │
+                     └────────── blocked / questions ───────────────┘
+```
+
+- `needs-triage`: raw intake, maintainer evaluates.
+- `needs-info`: waiting on a human answer — agents skip these.
+- `ready-for-agent`: fully specified, acceptance criteria present, tests implied — agents may claim.
+- `ready-for-human`: specified but requires human implementation (access, judgment, hardware).
+- `wontfix`: closed as not planned.
+
+## Blocking edges
+
+Two mechanisms, prefer native:
+
+1. **Native issue dependencies** (GitHub sub-issues + blocked-by): `gh api repos/<o>/<r>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`.
+2. **Fallback**: `Blocked by: #N, #M` line at the top of the child body. A ticket is unblocked when every blocker is closed.
+
+## Epics
+
+Large efforts get one epic issue (label `enhancement` or a dedicated `epic` label if the repo has one) with children as sub-issues (`gh issue edit <parent> --add-sub-issue <child>`). The board shows sub-issue progress natively.
+
+## Session resume protocol
+
+Any agent, any machine, cold start:
+
+```bash
+gh auth status                    # must be authed
+cd <repo> && git pull             # latest main
+gh issue list --label ready-for-agent --state open
+# pick frontier → claim → implement → test → PR
+```
+
+Total context needed: repo conventions file + the issue body. Nothing else.
+
+## What this workflow is NOT
+
+- Not a replacement for the repo's engineering conventions — those live in AGENTS.md/CLAUDE.md and always win.
+- Not autonomous merging. Humans approve merges unless a repo explicitly delegates.
