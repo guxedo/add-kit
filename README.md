@@ -1,6 +1,6 @@
 <p align="center">
   <strong>ADD Kit</strong><br>
-  <sub>Human-led. Agent-driven. Spec-anchored.</sub>
+  <sub>The issue is the workflow.</sub>
 </p>
 
 <p align="center">
@@ -17,9 +17,10 @@
   <img src="https://img.shields.io/badge/agents-Devin%20%C2%B7%20Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20any-lightgrey" alt="agent-agnostic" />
 </p>
 
-An open-source toolkit that gives AI coding agents a structured, GitHub-native
-development workflow: issues are specs, the project board is the queue, the
-test suite is the gate, and pull requests are the only way to `main`.
+An open-source toolkit for **Agents Do Development (ADD)** — an
+agent-agnostic, GitHub-native, spec-anchored workflow with proportional
+gates: issues are specs, the project board is the queue, the test suite is
+the gate, and pull requests are the only way to `main`.
 
 Agent-agnostic by design — Devin, Claude Code, Codex, OpenCode, or any harness
 that can read Markdown and run `git`/`gh`. State lives on GitHub, so work

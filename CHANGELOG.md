@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 — 2026-11-29
+
+- Rebrand: the methodology is now **Agents Do Development (ADD)** — agent-native, GitHub-native, spec-anchored, proportional gates. No repo or skill renames.
+- README tagline: "The issue is the workflow." Description rewritten around ADD + agent-agnostic/GitHub-native positioning.
+- `add-dev` skill description updated to the ADD naming.
+
 ## 0.8.0 — 2026-11-29
 
 - `add-init.sh` fixes:
