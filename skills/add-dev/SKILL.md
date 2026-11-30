@@ -1,6 +1,6 @@
 ---
 name: add-dev
-description: Use when starting or continuing work on an ADD Kit repo — the Agents Do Development (ADD) workflow: GitHub issues as specs, triage labels, project board; resume the frontier, claim a ticket, implement on a branch, verify with the repo's tests, open a PR.
+description: Use when starting or continuing work on an ADD Kit repo (Agents Do Development) — resume the frontier, claim a ticket, implement on a branch, verify with the repo's tests, open a PR.
 ---
 
 # ADD Dev — GitHub-centric agent workflow
