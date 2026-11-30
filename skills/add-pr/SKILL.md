@@ -1,0 +1,60 @@
+---
+name: add-pr
+description: Use after a PR is open on an ADD Kit repo — watch CI, triage review comments, run the fix loop, re-verify acceptance criteria, and hand a merge-ready PR to the human. Merge stays a human gate.
+---
+
+# ADD PR — post-PR lifecycle
+
+The PR is open. This skill owns everything between "PR created" and "human merges": CI watch, review-comment triage, the fix loop, and final acceptance re-verification. It never merges — merge is a protected action, always human.
+
+Invoke with a PR number (`add-pr 42`) or on the PR linked from the claimed issue's `## Session state`.
+
+## Loop
+
+Repeat until merge-ready or blocked:
+
+### 1. Watch CI
+
+- Check status: `gh pr checks <n>` / `gh pr view <n> --json statusCheckRollup`.
+- Poll with backoff; don't busy-loop. If checks are pending, report state and stop — resume later rather than blocking the session.
+- CI fail → pull the failing log (`gh run view --log-failed`), classify: code defect / flaky / infra / unrelated-broken-main. Fix only what belongs to this PR's scope; unrelated breakage → comment on the PR and flag to the human.
+
+### 2. Triage review comments
+
+Collect all review surfaces: `gh pr view <n> --comments`, `gh api repos/<o>/<r>/pulls/<n>/comments` (inline), `gh api repos/<o>/<r>/pulls/<n>/reviews`.
+
+Classify each finding:
+
+- `defect` — real bug/regression → fix
+- `spec-violation` — contradicts a REQ/AC → fix or escalate via `add-spec` drift loop (never silently re-interpret the spec)
+- `style/nit` — apply if cheap, otherwise reply with rationale and move on
+- `question` — answer from the spec/code; if it reveals ambiguity → `needs-info` on the issue
+- `out-of-scope` — file a new issue, don't expand this PR
+
+Every comment gets a reply or a fix — silence reads as ignored.
+
+### 3. Fix loop
+
+- Fix defects on the PR branch, commit with the repo's naming grammar, push (branch push is a work-loop action already authorized by the approved plan — verify repo policy first).
+- Re-run the repo's verification (same gates as CONVERGE) after each fix round.
+- Cap iterations (default 3 rounds): if findings keep regenerating, stop and escalate to the human with a summary — a loop that never converges is a signal, not a bug to keep patching.
+
+### 4. Re-verify acceptance criteria
+
+Before declaring merge-ready, re-check every AC on the spec against the **final** diff — code changed since CONVERGE. Behavioral ACs still need execution evidence; if the fix loop invalidated earlier evidence, re-run it. Report `VERIFIED / PARTIAL / MISSING / NOT_VERIFIED` per AC, updated on the issue's `## Session state`.
+
+### 5. Hand off to human
+
+Post a merge-readiness comment on the PR: AC status table, CI state, review findings resolved/pending, anything the human should eyeball. Then **stop**. The human reviews and merges — `gh pr merge` is a protected action requiring explicit approval, previewed with the exact command.
+
+## Guardrails
+
+- **Never merge, never approve your own PR, never dismiss reviews** — those are human gates.
+- **Never force-push** a PR branch that has review activity without explicit approval.
+- **Bot comments are input, not truth** — verify bot findings against the code before acting; fix real ones, reply to wrong ones with evidence.
+- **Scope freeze**: review-driven changes stay inside the ticket's spec. New requirements discovered during review → new issue via `needs-triage`, not drive-by edits.
+- **Fail closed**: if CI state, review threads or spec can't be verified, report `BLOCKED` with what's missing.
+
+## Resume
+
+PR state lives on GitHub: checks, comments, reviews, commits. A cold session resumes by reading the PR + linked issue — no local state needed. Update `## Session state` on the issue before ending.

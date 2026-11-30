@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 — 2026-11-29
+
+- New skill `add-pr`: the post-PR lifecycle — CI watch with backoff, review-comment triage (defect / spec-violation / style / question / out-of-scope), bounded fix loop (3 rounds then escalate), AC re-verification against the final diff, and a merge-readiness handoff. Merge stays a human protected action — supervised autonomy, never auto-merge. Completes the cycle: init → spec → tickets → dev → **pr** → merge.
+- `install.sh` SKILLS list now includes `add-pr` (7 skills total).
+
 ## 0.9.1 — 2026-11-29
 
 - `add-spec`: preserve the reporter's original wording (`## Original report`) when normalizing an issue body — restructuring never erases intent.
