@@ -83,14 +83,16 @@ gh issue comment <n> --body "PR opened: #<pr>. Releasing claim."
 
 ### 3. SPEC — the spec is the contract
 
-- The spec is the linked spec file (`docs/specs/<slug>.md`, canonical when it exists) or the issue body + comments. If it's ambiguous or missing acceptance criteria, do NOT guess: comment the question, swap label to `needs-info`, unassign, and pick the next ticket (work-loop actions — no extra approval).
+- The spec is the linked spec file (`docs/specs/<slug>.md`, canonical when it exists) or the issue body + comments. If it's ambiguous or missing acceptance criteria, do NOT guess: comment the question **and release the claim in the same comment** (`Releasing claim — needs info: <question>`), swap label to `needs-info`, unassign, and pick the next ticket (work-loop actions — no extra approval). A claim is only ever released by a comment: `PR opened` or `needs-info`.
 - Implementation must satisfy every stated requirement. Anything not in the spec is out of scope.
 
 ### 4. IMPLEMENT — branch, never main
 
 ```bash
-git checkout -b issue-<n>-<slug>
+git checkout -b <type>/<n>-<slug>     # e.g. feat/42-dark-mode
 ```
+
+Branch name: the repo's own convention wins (AGENTS.md / `docs/agents/code-review.md`); without one, use the default grammar `<type>/<issue-number>-<slug>` from `code-review.md`. Whatever the name, it is **the ticket branch** — the one you created for this ticket — and that's what the work-loop actions below cover.
 
 - Follow repo conventions (language of code/comments/docs per AGENTS.md — many ADD repos require English engineering + i18n user text).
 - Small, reviewable diff. Prefer the repo's existing patterns over new abstractions.
@@ -142,10 +144,10 @@ Mutations fall in two tiers. Both apply to subagents and scripts too.
 **Work-loop actions** — authorized for the current ticket by the approved plan (or the Low-lane gate); the claim itself is authorized by the request to work the frontier. List them in the plan so the approval is explicit; no per-command approval after that:
 
 - Claim: assign yourself, move the card to In Progress.
-- `git checkout -b issue-<n>-<slug>`, `git add`, `git commit` on that branch.
-- `git push -u origin issue-<n>-<slug>` (the ticket branch only, never `--force`).
+- Create the ticket branch (repo naming convention, default `<type>/<n>-<slug>`); `git add`, `git commit` on it.
+- `git push -u origin <ticket-branch>` (the ticket branch only, never `--force`).
 - `gh pr create` for that branch; comments on this ticket and its PR.
-- `needs-info` hand-back: comment, relabel, unassign.
+- `needs-info` hand-back: comment (question + claim release), relabel, unassign.
 
 **Protected actions** — **preview the exact command + targets, get explicit approval, then STOP**. Approval for one action never grants another:
 

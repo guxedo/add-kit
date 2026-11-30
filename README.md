@@ -127,14 +127,15 @@ Everything the skills write, where it lands, and what stays untouched. Nothing h
 | Surface | What ADD does | Which skill | Control |
 | --- | --- | --- | --- |
 | GitHub labels | Creates the 5 triage labels if missing; never touches existing ones | `add-init` | Idempotent, skip-if-exists |
-| GitHub Projects | Creates a board with Status + Priority fields, or reuses an existing one | `add-init` | Never duplicates a board; fails closed on API errors |
+| GitHub Projects | Creates a board with Status + Priority + Size fields, or reuses an existing one | `add-init` | Never duplicates a board; fails closed on API errors |
 | `docs/agents/` | Convention docs (issue-tracker, triage-labels, code-review) — never overwrites | `add-init` | Copy-only-if-absent |
-| `AGENTS.md` / `CLAUDE.md` | Appends an agent-conventions section pointing to `docs/agents/` | `add-init` | Appends, never rewrites |
-| `.github/pull_request_template.md` | Proposes ADD sections (Closes #N, evidence, AC status) as a previewed diff | `add-init` | Additive only; repo template wins |
+| `AGENTS.md` / `CLAUDE.md` | Appends an agent-conventions section to one of them (AGENTS.md first); creates `AGENTS.md` if neither exists | `add-init` | Appends, never rewrites |
+| `.github/pull_request_template.md` | Existing template: proposes ADD sections (Closes #N, AC status, verification) as a previewed diff. None: adds the ADD template only with `--pr-template` / your OK | `add-init` | Additive only; repo template wins |
 | `docs/specs/<slug>.md` | Spec files for Medium/High work — committed, versioned, diff-able | `add-spec` | Protected-action commit policy |
 | Issue bodies/comments | `## Spec`, `## Original report`, `## Session state`, `## Plan`, claim/release comments | `add-spec`, `add-issue`, `add-dev` | gh mutations = protected actions |
 | Git branches/PRs | Ticket branch per issue, English PRs, `Closes #N` | `add-dev`, `add-pr` | Never main, never force-push |
-| Merges | Auto-merge (`gh pr merge --auto`) only with explicit approval; direct merge always human | `add-pr` | Branch protection still gates |
+| Merges | Auto-merge (`gh pr merge --auto`) only with explicit approval and when the repo already allows it; direct merge always human | `add-pr` | Branch protection still gates |
+| Local/remote branches | After a confirmed merge: deletes the local ticket branch; remote delete only with approval | `add-pr` | Never before GitHub reports `MERGED` |
 | `.agents/skills/architecture/` + `architecture.md` | Repo-local architecture skill + living doc | `add-architecture` | Generated once, human-reviewed |
 | Repo settings | **Never changed** — permissions, branch protection, Actions stay yours | all | N/A |
 

@@ -26,6 +26,7 @@ Each child issue body:
 - Slice objective: one independently verifiable outcome.
 - `Satisfies: REQ-###, AC-###` — traceability to the parent spec.
 - Acceptance criteria specific to the slice.
+- `Size: XS|S|M|L|XL` and `Effort: low|medium|high` lines (same vocabulary as `add-issue`) — per slice, not copied from the parent. Tickets are what agents pick up, so this is where the estimate matters most.
 - `Blocked by: #N` line as fallback AND native dependency when possible.
 
 Slices are **vertical** (end-to-end thin cuts), ordered, each mergeable on its own. Two-digit ordering prefix in titles (`01 — …`, `02 — …`) when sequence matters.
@@ -44,7 +45,7 @@ gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by
 `<child-db-id>` / `<blocker-db-id>` are numeric **database ids** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`), not the `#number` or `node_id` — see `docs/agents/issue-tracker.md`.
 
 - Label children `needs-triage` by default — a human triage pass promotes to `ready-for-agent`. If the user explicitly approves the decomposition as implementation-ready, `ready-for-agent` is acceptable — say which you used.
-- Add children to the project board if one exists (`gh project item-add`).
+- Add children to the project board if one exists (`gh project item-add`) and set its **Size** field to the ticket's `Size:` (`gh project item-edit … --single-select-option-id <size-option>`; same ID lookup as `add-dev` CLAIM). Boards without a Size field: skip — the body line is still the source.
 - Verify: `gh issue view <parent>` shows sub-issues; each child's `Blocked by` resolves.
 
 ## Drift

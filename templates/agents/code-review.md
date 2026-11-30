@@ -24,7 +24,7 @@ Every change ships through a pull request — never a direct push to `main`.
 
 If the repo doesn't already define branch/commit/PR naming, use this suggested grammar — it's a default, not a mandate; existing repo conventions always win:
 
-- **Branch**: `<type>/<issue-number>-<short-slug>` — e.g. `feat/42-dark-mode`, `fix/17-login-redirect`. Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`.
+- **Branch**: `<type>/<issue-number>-<short-slug>` — e.g. `feat/42-dark-mode`, `fix/17-login-redirect`, `revert/42-dark-mode`. Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `revert`. This is the single default used by every ADD skill (`add-dev` ticket branches, `add-pr` reverts).
 - **Commit**: `<type>(<scope>): <imperative description> (#<issue>)` — e.g. `feat(auth): add oauth login (#42)`.
 - **PR title**: same shape as the commit; body carries `Closes #<issue>`.
 

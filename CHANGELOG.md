@@ -1,5 +1,29 @@
 # Changelog
 
+Versioning: semver from 1.0.0 on. A change to what a skill is *allowed to do* (guardrails, merge or delete behavior) is called out under **Behavior changes**; breaking ones bump the major.
+
+## 1.4.0 — 2026-11-29
+
+Fixes from the second repo review.
+
+**Behavior changes**
+
+- `add-pr` cleanup runs in a safe order: confirm `MERGED` on GitHub → switch to base and pull → delete the local branch. `-d` refused every squash/rebase merge; `-D` is now allowed **only** after GitHub confirms the merge. Before deleting the remote branch, the agent checks it with `ls-remote`, and deleting it stays protected.
+- `add-pr` auto-merge preflight: checks `allow_auto_merge` (otherwise `--auto` fails) and offers manual merge when it's off. It never changes repo settings.
+- Ticket branches follow one naming rule everywhere: the repo's convention, or the default `<type>/<issue>-<slug>`. The work-loop push authorization covers *the ticket branch* by role, not one hard-coded name. `revert` added to the branch types.
+
+**Fixes**
+
+- Spec ↔ issue ordering is defined: the tracking issue exists before or together with the spec, never after. `add-spec` creates the issue via `add-issue` raw intake when it's missing. `add-issue` updates the existing tracking issue instead of always creating one, and in create mode writes `Issue: #N` back into the spec header. While the spec is unmerged, the `Spec:` line names its PR or branch.
+- `Size`/`Effort` also go on every `add-tickets` ticket. `add-init` creates a **Size** board field (XS–XL), and tickets set it.
+- `add-init.sh` and the skill no longer diverge:
+  - Exactly one entrypoint gets the section (AGENTS.md first, else CLAUDE.md, else a new AGENTS.md).
+  - New `--pr-template` flag and `templates/pull_request_template.md` (Closes #, AC table, verification).
+  - An existing PR template is never edited; the script reports whether it has `Closes #`.
+  - The skill now runs the script instead of re-implementing it.
+- `add-dev`: a `needs-info` hand-back releases the claim in its comment, so stale "Claimed by" comments can't linger.
+- `add-pr`: out-of-scope findings become a `needs-triage` issue through a previewed, approved `gh issue create`.
+
 ## 1.3.1 — 2026-11-29
 
 - `add-issue`: tracker body gains `Size:` (XS–XL scope estimate) and `Effort:` (low/medium/high reasoning hint, harness-agnostic — never names a model). Canonical vocabulary updated in WORKFLOW.md.
