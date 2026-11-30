@@ -46,6 +46,7 @@ The spec is the **WHAT**, not the HOW. Implementation detail lives in the PR.
 **Issue section** (`## Spec` in body):
 
 - `gh issue edit <n> --body "<full body with spec section>"` — preserve existing body content, append/rewrite the spec section only. When a spec file exists, the section holds a one-line pointer (`Spec: docs/specs/<slug>.md`) plus any issue-local acceptance notes.
+- **Preserve the reporter's voice**: when normalizing an existing issue, never silently overwrite the original report — keep it verbatim under a `## Original report` heading (or blockquote) so intent, tone and context survive restructuring. The spec section is additive; the report is evidence.
 - Show the diff intent before writing if the body already has content.
 
 **Both**: keep REQ/AC IDs stable across revisions — never renumber silently. After writing, verify (`gh issue view` / read the file back) and update the issue's `## Session state` comment if one exists.

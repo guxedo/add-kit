@@ -38,7 +38,7 @@ Copy from `templates/agents/` — never overwrite if present:
 
 - `issue-tracker.md` — how issues/specs/tickets live on GitHub, `gh` command reference, sub-issues, blocking edges.
 - `triage-labels.md` — canonical label mapping.
-- `code-review.md` — PR/review conventions (English, tests as gate).
+- `code-review.md` — PR/review conventions (English, tests as gate, optional naming grammar when the repo has none).
 
 ### 4. Agent entrypoint
 

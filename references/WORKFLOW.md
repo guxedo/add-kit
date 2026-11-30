@@ -49,6 +49,16 @@ gh issue list --label ready-for-agent --state open
 
 Total context needed: repo conventions file + the issue body + the spec file it links (if any). Nothing else.
 
+## Adoption maturity
+
+ADD is composable — a repo adopts the parts that earn their keep. Three levels, each optional:
+
+- **L1 — Tracker**: `add-init` only. Triage labels, project board, `docs/agents/` conventions, entrypoint section. The loop works with plain issue bodies as specs.
+- **L2 — Specs**: + `add-spec` / `add-tickets`. Numbered REQ/AC contracts in `docs/specs/` or issue sections, ticket breakdowns with blocking edges.
+- **L3 — Governance**: + `add-architecture` (repo-local architecture skill + living doc) and `add-review` (fresh-eyes review gates).
+
+A repo at L1 is fully functional; levels describe capability, not compliance. Repos can sit at any level indefinitely — proportionality applies to the workflow itself.
+
 ## Spec and decomposition
 
 Issues are the spec surface, but not every issue arrives fully specified:

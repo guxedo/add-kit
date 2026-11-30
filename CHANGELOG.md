@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 — 2026-11-29
+
+- `add-spec`: preserve the reporter's original wording (`## Original report`) when normalizing an issue body — restructuring never erases intent.
+- `references/WORKFLOW.md`: new "Adoption maturity" section — L1 Tracker / L2 Specs / L3 Governance; composable levels, capability not compliance.
+- `add-init` / `templates/agents/code-review.md`: optional naming grammar (branch/commit/PR tied to issue numbers) for repos with no convention of their own.
+
 ## 0.9.0 — 2026-11-29
 
 - Rebrand: the methodology is now **Agents Do Development (ADD)** — agent-native, GitHub-native, spec-anchored, proportional gates. No repo or skill renames.
