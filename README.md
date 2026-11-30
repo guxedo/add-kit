@@ -91,8 +91,9 @@ git clone https://github.com/guxedo/add-kit && cd add-kit && ./install.sh
 
 # 2. Initialize a repo (once per repo) — run from INSIDE the target repo
 cd /path/to/your-repo
-<path-to-add-kit-clone>/scripts/add-init.sh owner/repo   # e.g. ~/add-kit/scripts/add-init.sh
-# or just ask your agent: "run add-init"
+# then ask your agent: "run add-init"        ← the skill (recommended)
+# or run the script directly:
+<path-to-add-kit-clone>/scripts/add-init.sh owner/repo
 
 # 3. Work the frontier — in any agent, on any machine
 gh issue list --label ready-for-agent
