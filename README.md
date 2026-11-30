@@ -50,6 +50,7 @@ Use each skill when you need it — they compose, none is mandatory alone.
 | [`add-init`](skills/add-init/SKILL.md) | Bootstrap a repo with ADD conventions: triage labels, project board, `docs/agents/`, AGENTS.md section |
 | [`add-dev`](skills/add-dev/SKILL.md) | Run the loop: resume → claim → implement → verify → converge → PR. Risk lanes, decision gates, protected-action guardrails |
 | [`add-pr`](skills/add-pr/SKILL.md) | Post-PR lifecycle: watch CI, triage review comments, fix loop, re-verify ACs, then hand off or enable auto-merge with approval |
+| [`add-issue`](skills/add-issue/SKILL.md) | Publish an approved spec as a GitHub issue — tracker entry linking the spec, labels, session state. No spec work here |
 | [`add-spec`](skills/add-spec/SKILL.md) | Author or revise a spec — committed `docs/specs/<slug>.md` or issue spec section (REQ/AC contract, drift loop). Bridges Pocock `to-spec` when installed |
 | [`add-tickets`](skills/add-tickets/SKILL.md) | Decompose an approved spec into sub-issues with native blocking edges. Bridges Pocock `to-tickets` |
 | [`add-review`](skills/add-review/SKILL.md) | Fresh-eyes review of specs, plans and diffs via a context-isolated subagent. Fails honestly without subagent support |

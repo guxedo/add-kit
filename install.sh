@@ -21,7 +21,7 @@ DRY_RUN=0
 ACTION=install
 WITH_EXTERNALS=0
 CHOOSE=0
-SKILLS=(add-dev add-init add-architecture add-spec add-tickets add-review add-pr)
+SKILLS=(add-dev add-init add-architecture add-spec add-tickets add-review add-pr add-issue)
 
 usage() {
   cat <<'USAGE'
