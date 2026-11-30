@@ -19,7 +19,7 @@ The spec file is canonical once it exists; the issue is the tracker entry that p
 
 ## Preflight (fail closed)
 
-1. Identify the target issue (`gh issue view <n>`). If none exists, create one first (`gh issue create`, label `needs-triage`) — specs attach to issues, never to chat.
+1. Identify the target issue (`gh issue view <n>`). If none exists, create one first via `add-issue`'s raw-intake path (`needs-triage`, original report verbatim; `gh issue create` is protected — preview + approval) — specs attach to issues, never to chat. **The issue exists before the spec, never after**; once the spec is approved, `add-issue` publishes it onto that same issue.
 2. Check whether Pocock `to-spec` is installed: look for `to-spec/SKILL.md` under the agent's skills dirs (`~/.agents/skills`, `~/.claude/skills`, `~/.config/devin/skills`, repo `.agents/skills/` — wherever the harness scans). If found, read it fully and **bridge**: follow its methodology, override only the output contract below, and report provenance (upstream path + sha256). If missing, run the built-in interview — do not reconstruct Pocock's skill from memory.
 3. Read repo conventions (`AGENTS.md`/`CLAUDE.md`, `docs/agents/`) — they win.
 
@@ -40,7 +40,8 @@ The spec is the **WHAT**, not the HOW. Implementation detail lives in the PR.
 **Spec file** (`docs/specs/<slug>.md`):
 
 - Create the file in the repo working tree. Committing follows the repo's rules and the protected-action policy — preview the exact `git add`/`commit`/`push` (or PR) and get approval first.
-- File header: title, status (`draft` → `approved`), link back to the tracking issue, date.
+- File header: title, status (`draft` → `approved`), `Issue: #<n>` (the tracking issue — always known, see Preflight 1), date.
+- While the file isn't merged to base, the issue's `Spec:` line says where it is (`— in PR #<pr>` / `— on branch <b>`); remove the suffix once it lands.
 - Slug: short kebab-case derived from the issue title.
 
 **Issue section** (`## Spec` in body):

@@ -33,7 +33,7 @@ Classify each finding:
 - `spec-violation` — contradicts a REQ/AC → fix or escalate via `add-spec` drift loop (never silently re-interpret the spec)
 - `style/nit` — apply if cheap, otherwise reply with rationale and move on
 - `question` — answer from the spec/code; if it reveals ambiguity → `needs-info` on the issue
-- `out-of-scope` — file a new issue, don't expand this PR
+- `out-of-scope` — file a new issue (`needs-triage`, via `add-issue` raw intake; `gh issue create` is a protected action — preview + approval), don't expand this PR
 
 Every comment gets a reply or a fix — silence reads as ignored.
 
@@ -54,24 +54,30 @@ Post a merge-readiness comment on the PR: AC status table, CI state, review find
 Then offer the merge path — **preview the exact command and get approval first**:
 
 - **Manual merge**: human merges; agent stops. The default where branch protection requires human approval anyway.
-- **Auto-merge**: `gh pr merge <n> --auto --squash` (match the repo's merge style). GitHub merges automatically once required checks and approvals pass — the agent prepares everything, GitHub executes the merge, the human keeps veto. Only offer when the repo's branch protection makes auto-merge meaningful (required checks/reviews); on unprotected repos it merges instantly, so confirm the human actually wants that.
+- **Auto-merge**: `gh pr merge <n> --auto --squash` (match the repo's merge style). GitHub merges automatically once required checks and approvals pass — the agent prepares everything, GitHub executes the merge, the human keeps veto. Preflight before offering it:
+  - `gh api repos/<o>/<r> --jq .allow_auto_merge` must be `true` — otherwise `--auto` fails. If it's `false`, tell the human it's a repo setting (Settings → General → "Allow auto-merge") and offer manual merge instead. **Never change repo settings yourself.**
+  - Branch protection should make it meaningful (required checks/reviews: `gh api repos/<o>/<r>/branches/<base> --jq .protected`); on unprotected repos it merges as soon as it's mergeable, so confirm the human actually wants that.
 - Either way, **stop after enabling** — never run `gh pr merge` without `--auto` unless the human explicitly approved that exact merge.
 
 After merge (however it happens):
 
-- **Cleanup**: delete the merged local branch (`git branch -d <branch>` — safe delete only, never `-D`), verify the remote branch is gone (auto-merge can be configured to delete it; if not, `git push origin --delete <branch>` is a protected action — preview + approval). Switch back to the base branch and `git pull`.
+- **Cleanup**, in this order:
+  1. Confirm the merge on GitHub: `gh pr view <n> --json state,mergedAt --jq .state` must be `MERGED`. Anything else → stop, nothing to clean.
+  2. Leave the branch: `git switch <base> && git pull --ff-only` (git refuses to delete the checked-out branch).
+  3. Delete the local branch. After a **merge commit**, `git branch -d <branch>` works. After a **squash or rebase merge** the branch's commits are not ancestors of base, so `-d` always refuses — there, `git branch -D <branch>` is correct and safe *because step 1 proved GitHub merged that PR*. Never `-D` without step 1.
+  4. Remote branch: check `git ls-remote --heads origin <branch>`. If it still exists (the repo's "Automatically delete head branches" is off), `git push origin --delete <branch>` is a protected action — preview + approval.
 - Verify the card moved to Done, close the loop on the issue's `## Session state`, and evaluate the ticket for reusable knowledge (architecture.md / conventions) per repo policy.
 
 ## Reverts
 
-If a merged PR turns out wrong: never revert by force-push or direct commit to main. The path is a new branch `revert/<issue>-<slug>` from base, `git revert <merge-commit>` (or revert the PR's commits), open a revert PR referencing the original issue, run the normal review loop. The original issue gets a comment linking the revert — it reopens only if the revert itself is the fix.
+If a merged PR turns out wrong: never revert by force-push or direct commit to main. The path is a new branch from base named by the repo's branch convention with type `revert` (default grammar: `revert/<issue>-<slug>`), `git revert <merge-commit>` (or revert the PR's commits), open a revert PR referencing the original issue, run the normal review loop. The original issue gets a comment linking the revert — it reopens only if the revert itself is the fix.
 
 ## Guardrails
 
 - **Never run `gh pr merge` without `--auto` unless the human approved that exact merge**; never approve your own PR, never dismiss reviews — those stay human gates. Auto-merge (`--auto`) is the delegable path: GitHub still enforces branch protection.
 - **Never force-push** a PR branch that has review activity without explicit approval.
 - **Bot comments are input, not truth** — verify bot findings against the code before acting; fix real ones, reply to wrong ones with evidence.
-- **Scope freeze**: review-driven changes stay inside the ticket's spec. New requirements discovered during review → new issue via `needs-triage`, not drive-by edits.
+- **Scope freeze**: review-driven changes stay inside the ticket's spec. New requirements discovered during review → new `needs-triage` issue (previewed, approved), not drive-by edits.
 - **Fail closed**: if CI state, review threads or spec can't be verified, report `BLOCKED` with what's missing.
 
 ## Resume

@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # add-init.sh — bootstrap a repo with ADD Kit conventions.
 # Idempotent: never overwrites existing files, never duplicates labels/fields.
-# Usage: ./add-init.sh <owner/repo> [--dry-run]   (flags in any order)
+# Usage: ./add-init.sh <owner/repo> [--dry-run] [--pr-template]   (flags in any order)
+#   --pr-template  create .github/pull_request_template.md when the repo has none
 # Requires: gh authenticated with the `project` scope (gh auth refresh -s project).
 set -euo pipefail
 
-usage() { echo "Usage: $0 <owner/repo> [--dry-run]" >&2; }
+usage() { echo "Usage: $0 <owner/repo> [--dry-run] [--pr-template]" >&2; }
 REPO=""
 DRY_RUN=0
+PR_TEMPLATE=0
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=1 ;;
+    --pr-template) PR_TEMPLATE=1 ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "Unknown flag: $arg" >&2; usage; exit 2 ;;
     *) [[ -z "$REPO" ]] || { echo "Unexpected argument: $arg" >&2; usage; exit 2; }; REPO="$arg" ;;
@@ -91,6 +94,12 @@ if [[ "$PROJECT_NUMBER" != "?" ]]; then
   else
     note "Priority exists"
   fi
+  if ! grep -qx "Size" <<< "$FIELDS"; then
+    note "create Size field"
+    run gh project field-create "$PROJECT_NUMBER" --owner "$OWNER" --name "Size" --data-type "SINGLE_SELECT" --single-select-options "XS,S,M,L,XL"
+  else
+    note "Size exists"
+  fi
   # URL comes from the API, so it is right for user- and org-owned projects alike.
   note "project: $PROJECT_URL"
 fi
@@ -126,19 +135,38 @@ else
 - The test suite is the merge gate.
 SECTION
   }
+  # One entrypoint gets the section: AGENTS.md if present, else CLAUDE.md, else create AGENTS.md.
+  ENTRY=""
   for f in AGENTS.md CLAUDE.md; do
-    if [[ -f "$TARGET_DIR/$f" ]]; then
-      if grep -q "docs/agents/issue-tracker.md" "$TARGET_DIR/$f"; then
-        note "$f already references conventions"
-      else
-        note "append conventions section to $f"
-        run append_conventions "$TARGET_DIR/$f"
-      fi
-    fi
+    [[ -f "$TARGET_DIR/$f" ]] && { ENTRY="$f"; break; }
   done
-  if [[ ! -f "$TARGET_DIR/AGENTS.md" && ! -f "$TARGET_DIR/CLAUDE.md" ]]; then
+  if [[ -z "$ENTRY" ]]; then
     note "create AGENTS.md"
     run cp "$TEMPLATES/AGENTS.md.snippet" "$TARGET_DIR/AGENTS.md"
+  elif grep -q "docs/agents/issue-tracker.md" "$TARGET_DIR/$ENTRY"; then
+    note "$ENTRY already references conventions"
+  else
+    note "append conventions section to $ENTRY"
+    run append_conventions "$TARGET_DIR/$ENTRY"
+  fi
+
+  # PR template: create only when absent AND asked (--pr-template); never edit an existing one.
+  PR_TPL=""
+  for f in .github/pull_request_template.md .github/PULL_REQUEST_TEMPLATE.md docs/pull_request_template.md pull_request_template.md; do
+    [[ -f "$TARGET_DIR/$f" ]] && { PR_TPL="$f"; break; }
+  done
+  if [[ -z "$PR_TPL" ]]; then
+    if (( PR_TEMPLATE )); then
+      run mkdir -p "$TARGET_DIR/.github"
+      run cp "$TEMPLATES/pull_request_template.md" "$TARGET_DIR/.github/pull_request_template.md"
+      note "wrote: .github/pull_request_template.md"
+    else
+      note "no PR template — re-run with --pr-template to add the ADD one"
+    fi
+  elif grep -qiE 'closes #' "$TARGET_DIR/$PR_TPL"; then
+    note "exists: $PR_TPL (has Closes #)"
+  else
+    note "exists: $PR_TPL — lacks ADD sections; the add-init skill proposes an additive diff"
   fi
 fi
 
