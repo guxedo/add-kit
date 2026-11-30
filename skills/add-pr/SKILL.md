@@ -1,13 +1,17 @@
 ---
 name: add-pr
-description: Use after a PR is open on an ADD Kit repo — watch CI, triage review comments, run the fix loop, re-verify acceptance criteria, and hand a merge-ready PR to the human. Merge stays a human gate.
+description: Use after a PR is open on an ADD Kit repo — watch CI, triage review comments, run the fix loop, re-verify acceptance criteria, then hand off or enable GitHub auto-merge with approval. Direct merges stay a human gate.
 ---
 
 # ADD PR — post-PR lifecycle
 
-The PR is open. This skill owns everything between "PR created" and "human merges": CI watch, review-comment triage, the fix loop, and final acceptance re-verification. It never merges — merge is a protected action, always human.
+The PR is open. This skill owns everything between "PR created" and merge: CI watch, review-comment triage, the fix loop, acceptance re-verification, and the merge handoff (manual or GitHub auto-merge — always with approval; direct `gh pr merge` is a protected action).
 
 Invoke with a PR number (`add-pr 42`) or on the PR linked from the claimed issue's `## Session state`.
+
+## The review loop
+
+Review and fix are one protocol, not two skills invoked at random: `add-review` findings → fix on the branch → re-run `add-review` on the delta → repeat until the verdict is clean (APPROVE / APPROVE-WITH-CHANGES with residuals accepted) or the iteration cap hits. A PR that ping-pongs between review and fixes without converging is escalated, not patched forever.
 
 ## Loop
 
@@ -43,13 +47,21 @@ Every comment gets a reply or a fix — silence reads as ignored.
 
 Before declaring merge-ready, re-check every AC on the spec against the **final** diff — code changed since CONVERGE. Behavioral ACs still need execution evidence; if the fix loop invalidated earlier evidence, re-run it. Report `VERIFIED / PARTIAL / MISSING / NOT_VERIFIED` per AC, updated on the issue's `## Session state`.
 
-### 5. Hand off to human
+### 5. Hand off — or enable auto-merge
 
-Post a merge-readiness comment on the PR: AC status table, CI state, review findings resolved/pending, anything the human should eyeball. Then **stop**. The human reviews and merges — `gh pr merge` is a protected action requiring explicit approval, previewed with the exact command.
+Post a merge-readiness comment on the PR: AC status table, CI state, review findings resolved/pending, anything the human should eyeball.
+
+Then offer the merge path — **preview the exact command and get approval first**:
+
+- **Manual merge**: human merges; agent stops. The default where branch protection requires human approval anyway.
+- **Auto-merge**: `gh pr merge <n> --auto --squash` (match the repo's merge style). GitHub merges automatically once required checks and approvals pass — the agent prepares everything, GitHub executes the merge, the human keeps veto. Only offer when the repo's branch protection makes auto-merge meaningful (required checks/reviews); on unprotected repos it merges instantly, so confirm the human actually wants that.
+- Either way, **stop after enabling** — never run `gh pr merge` without `--auto` unless the human explicitly approved that exact merge.
+
+After merge (however it happens): verify the card moved to Done, close the loop on the issue's `## Session state`, and evaluate the ticket for reusable knowledge (architecture.md / conventions) per repo policy.
 
 ## Guardrails
 
-- **Never merge, never approve your own PR, never dismiss reviews** — those are human gates.
+- **Never run `gh pr merge` without `--auto` unless the human approved that exact merge**; never approve your own PR, never dismiss reviews — those stay human gates. Auto-merge (`--auto`) is the delegable path: GitHub still enforces branch protection.
 - **Never force-push** a PR branch that has review activity without explicit approval.
 - **Bot comments are input, not truth** — verify bot findings against the code before acting; fix real ones, reply to wrong ones with evidence.
 - **Scope freeze**: review-driven changes stay inside the ticket's spec. New requirements discovered during review → new issue via `needs-triage`, not drive-by edits.

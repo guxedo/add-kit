@@ -84,4 +84,4 @@ There is no `tasks.md`: a ticket IS the task — a live tracker object with its 
 ## What this workflow is NOT
 
 - Not a replacement for the repo's engineering conventions — those live in AGENTS.md/CLAUDE.md and always win.
-- Not autonomous merging. Humans approve merges unless a repo explicitly delegates.
+- Not autonomous merging by default. Humans approve merges — or explicitly approve enabling GitHub auto-merge (`gh pr merge --auto`), which still respects branch protection (required checks + approvals gate the actual merge).

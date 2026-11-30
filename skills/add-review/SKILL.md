@@ -59,7 +59,7 @@ Rules:
 
 ## Iteration
 
-After fixes, re-review only the changed sections — pass the delta plus the original findings, not the whole history. Stop when findings are resolved or the user accepts residual risk explicitly.
+After fixes, re-review only the changed sections — pass the delta plus the original findings, not the whole history. Stop when findings are resolved or the user accepts residual risk explicitly. On PRs, this iteration is the review loop owned by `add-pr`: findings → fix → re-review until clean or escalated.
 
 ## Escalation: dual-judge mode (high stakes)
 

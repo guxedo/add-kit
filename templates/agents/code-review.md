@@ -16,7 +16,8 @@ Every change ships through a pull request — never a direct push to `main`.
 
 ## Merge
 
-- Merge only with green checks and, where required, human approval.
+- Merge only with green checks and review findings resolved.
+- Default: a human merges. Where the repo allows it and the work is verified, an agent may enable GitHub auto-merge (`gh pr merge --auto`) after explicit approval — branch protection still gates the actual merge.
 - After merge, verify the project card moved to **Done**.
 
 ## Naming (only when the repo has no convention of its own)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-11-29
+
+- `add-pr` gained the explicit **review loop** protocol (`add-review` findings → fix → re-review on the delta → until clean or escalated) and the **auto-merge path**: after merge-readiness, the agent may propose `gh pr merge --auto` (preview + approval) so GitHub merges once branch protection passes — the delegable merge path; direct merges stay a protected human action.
+- `WORKFLOW.md`, `code-review.md` template and `add-review` updated to match: merge = human approval or approved auto-merge, never silent agent merge.
+
 ## 1.0.0 — 2026-11-29
 
 - New skill `add-pr`: the post-PR lifecycle — CI watch with backoff, review-comment triage (defect / spec-violation / style / question / out-of-scope), bounded fix loop (3 rounds then escalate), AC re-verification against the final diff, and a merge-readiness handoff. Merge stays a human protected action — supervised autonomy, never auto-merge. Completes the cycle: init → spec → tickets → dev → **pr** → merge.
