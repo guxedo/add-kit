@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 — 2026-11-29
+
+- `add-issue`: tracker body gains `Size:` (XS–XL scope estimate) and `Effort:` (low/medium/high reasoning hint, harness-agnostic — never names a model). Canonical vocabulary updated in WORKFLOW.md.
+
 ## 1.3.0 — 2026-11-29
 
 - New skill `add-issue`: publishes an **approved spec** as a GitHub issue — the issue is the spec's vehicle (link, summary, session state, honest labels), never a duplicate of the spec. No spec authoring here; that's `add-spec`. Includes raw-intake path (verbatim report → `needs-triage`) and dedup check.

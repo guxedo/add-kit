@@ -39,12 +39,17 @@ Tracker body shape — the issue points at the spec, it does NOT duplicate it:
 ```markdown
 Spec: docs/specs/<slug>.md        (or: spec below)
 
+Size: S                           (XS / S / M / L / XL — scope estimate)
+Effort: medium                    (low / medium / high — reasoning hint; harness maps it if supported)
+
 ## Summary
 <2-3 lines: problem + what the spec commits to>
 
 ## Session state
 Status: specced — awaiting triage/ready-for-agent.
 ```
+
+`Size` is scope (how much work), `Effort` is reasoning depth (how hard the thinking) — a one-line CSS fix is `XS`/`low`, a cross-module refactor is `XL`/`high`. Effort is a hint for harnesses that route models by capability; agent-agnostic by design — never name a specific model.
 
 If the spec only exists in chat, this skill may write it to `docs/specs/<slug>.md` first (committing follows protected-action policy) so the issue always links a durable artifact — never an issue body that IS the spec for Medium/High work.
 

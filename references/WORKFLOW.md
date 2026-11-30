@@ -78,6 +78,7 @@ Both treat GitHub mutations as protected actions (preview + approval). See `skil
 | Decomposition output | **ticket** (child issue); the set is a **ticket breakdown** | GitHub sub-issues |
 | Blocking relation | **blocked by** | Native issue dependency (+ `Blocked by:` fallback line) |
 | Session memory | **session state** comment | Issue comment (`## Session state`) |
+| Scope/reasoning estimate | **size** (`XS`–`XL`) + **effort** (`low`/`medium`/`high`) | Issue body fields |
 
 There is no `tasks.md`: a ticket IS the task — a live tracker object with its own body, labels, assignee, board card, comments and edges, not a checkbox in a file. Status comes from GitHub (open/closed, board column), never from `[x]` marks.
 
