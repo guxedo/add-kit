@@ -40,13 +40,17 @@ Copy from `templates/agents/` — never overwrite if present:
 - `triage-labels.md` — canonical label mapping.
 - `code-review.md` — PR/review conventions (English, tests as gate, optional naming grammar when the repo has none).
 
-### 4. Agent entrypoint
+### 4. PR template (if the repo has one)
+
+If `.github/pull_request_template.md` (or `docs/` equivalent) exists, propose — with a previewed diff, never a silent overwrite — adding the ADD sections the workflow relies on: `Closes #<issue>` line, evidence/verification section, AC status. If the repo has no PR template, offer to create a minimal one; skip if the maintainer declines. Repo templates always win — ADD sections are additive, not replacements.
+
+### 5. Agent entrypoint
 
 - If `AGENTS.md` exists: append an "Agent skills / conventions" section pointing to `docs/agents/` if not already there.
 - If only `CLAUDE.md` exists: same, in that file.
 - If neither: create `AGENTS.md` from `templates/AGENTS.md.snippet`.
 
-### 5. Report
+### 6. Report
 
 Print: repo URL, project URL, labels created/skipped, files written/skipped. Then suggest the first epic issue.
 

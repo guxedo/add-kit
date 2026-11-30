@@ -57,7 +57,14 @@ Then offer the merge path — **preview the exact command and get approval first
 - **Auto-merge**: `gh pr merge <n> --auto --squash` (match the repo's merge style). GitHub merges automatically once required checks and approvals pass — the agent prepares everything, GitHub executes the merge, the human keeps veto. Only offer when the repo's branch protection makes auto-merge meaningful (required checks/reviews); on unprotected repos it merges instantly, so confirm the human actually wants that.
 - Either way, **stop after enabling** — never run `gh pr merge` without `--auto` unless the human explicitly approved that exact merge.
 
-After merge (however it happens): verify the card moved to Done, close the loop on the issue's `## Session state`, and evaluate the ticket for reusable knowledge (architecture.md / conventions) per repo policy.
+After merge (however it happens):
+
+- **Cleanup**: delete the merged local branch (`git branch -d <branch>` — safe delete only, never `-D`), verify the remote branch is gone (auto-merge can be configured to delete it; if not, `git push origin --delete <branch>` is a protected action — preview + approval). Switch back to the base branch and `git pull`.
+- Verify the card moved to Done, close the loop on the issue's `## Session state`, and evaluate the ticket for reusable knowledge (architecture.md / conventions) per repo policy.
+
+## Reverts
+
+If a merged PR turns out wrong: never revert by force-push or direct commit to main. The path is a new branch `revert/<issue>-<slug>` from base, `git revert <merge-commit>` (or revert the PR's commits), open a revert PR referencing the original issue, run the normal review loop. The original issue gets a comment linking the revert — it reopens only if the revert itself is the fix.
 
 ## Guardrails
 

@@ -32,7 +32,7 @@ Re-classify upward when new evidence raises risk. Never create every optional ar
 The loop has explicit gates; only an explicit user choice advances:
 
 1. **Claim gate**: ticket understood well enough to implement? If not → `needs-info`, move on.
-2. **Plan gate** (required for Medium/High, single short gate for Low): present plan + risk lane + the **work-loop actions** it authorizes (see Guardrails), STOP.
+2. **Plan gate** (required for Medium/High, single short gate for Low): present plan + risk lane + the **work-loop actions** it authorizes (see Guardrails), STOP. On approval for Medium/High, record it durably — comment the approved plan summary on the issue (`## Plan` comment: lane, scope, authorized actions). Approval in chat evaporates; the issue comment is the audit trail.
 3. **Implementation**: approval of the plan covers the work-loop actions for this ticket — routine iterations inside approved scope need no re-approval. Material scope/architecture change → STOP, present findings, request renewed approval.
 4. **Converge gate**: before opening the PR, report per-requirement status (below) and STOP if anything is PARTIAL/MISSING without an explicit decision.
 5. **Merge**: always human unless repo rules delegate it.
@@ -68,6 +68,18 @@ gh project item-edit --id <item-id> --project-id <project-node-id> --field-id <s
 ```
 
 Read the IDs once per session. Claiming is a work-loop action: a request to work the frontier ("continue work on this repo") authorizes claiming one ticket at a time.
+
+The claim is visible, not just the assignee — leave a claim comment so other agents/humans see who holds it:
+
+```bash
+gh issue comment <n> --body "Claimed by <agent/harness> (<session-id or date>) — working the frontier."
+```
+
+Release it when the PR opens (the assignee can stay or move to the reviewer — repo convention wins):
+
+```bash
+gh issue comment <n> --body "PR opened: #<pr>. Releasing claim."
+```
 
 ### 3. SPEC — the spec is the contract
 

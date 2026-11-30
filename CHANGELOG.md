@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — 2026-11-29
+
+Lifecycle hardening — durable evidence and cleanup for every transition:
+
+- `add-dev` **claim protocol**: claiming now leaves a visible comment (`Claimed by <agent/harness>`) in addition to the assignee, and releases it with a `PR opened` comment — other agents can see who holds a ticket.
+- `add-dev` **plan approval artifact**: Medium/High plan approvals are recorded as a `## Plan` comment on the issue (lane, scope, authorized actions) — chat approval evaporates, the comment is the audit trail.
+- `add-pr` **post-merge cleanup**: safe-delete the merged local branch (`-d` only), verify remote branch removal, return to base + pull.
+- `add-pr` **revert protocol**: bad merges go through a `revert/<issue>-<slug>` branch + revert PR + normal review loop — never force-push or direct commits to main.
+- `add-init` **PR template step**: detects `.github/pull_request_template.md` and proposes (previewed, additive-only) the ADD sections — `Closes #N`, evidence, AC status; offers a minimal template when absent.
+
 ## 1.1.0 — 2026-11-29
 
 - `add-pr` gained the explicit **review loop** protocol (`add-review` findings → fix → re-review on the delta → until clean or escalated) and the **auto-merge path**: after merge-readiness, the agent may propose `gh pr merge --auto` (preview + approval) so GitHub merges once branch protection passes — the delegable merge path; direct merges stay a protected human action.
